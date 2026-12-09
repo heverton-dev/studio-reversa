@@ -39,6 +39,7 @@ Este documento é a **Constituição Técnica (SSOT — Gold Master)** para qual
     - **Matriz de 3 Camadas:** (a) **Universal 100%** via PWA completa (`manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) + imagem OCI (`Dockerfile`) + pacote `studio-<palavra>.zip` na raiz para instalação rápida no `studio-launcher-go`; (b) **Desktop Nativo Multi-SO** via `CGO_ENABLED=0` + `.goreleaser.yaml` (`.exe` `-H=windowsgui` + `.msi` WiX 4 no Windows, `.AppImage` no Linux, `.app`/`.dmg` universal `amd64`+`arm64` no macOS; Wails opcional); (c) **Mobile em Lojas (opcional)** via Capacitor envolvendo `web/` (`.aab` Android e `.ipa` iOS) consumindo a API na VPS com fila offline IndexedDB (`AC-OFFLINE-001`).
     - **Sincronia de Versão Única (`AC-VERSION-SYNC-001`):** o arquivo `VERSION` na raiz da app é a fonte única de verdade (SSOT). Toda atualização deve ser propagada atomicamente em **TODOS** os arquivos empacotados (`.zip`, `.exe`, `.msi`, `.AppImage`, `.dmg`, `studio-app.json`, `winres.json`, `sw.js`, `capacitor.config.json`, `main.version`). É proibido coexistir versões divergentes entre pacotes (ex.: `.zip` na v10 e `.msix`/`.msi` na v7).
     - **Cópia Fiel da Spec (`AC-SPEC-COPY-001`):** toda aplicação carrega obrigatoriamente `docs/spec_suite_studio_apps_v8.md` idêntica à SSOT canônica, validada no Quality Gate.
+11. **Licença MIT Obrigatória (`AC-LICENSE-001`):** condição *sine qua non*: toda aplicação da suíte carrega o arquivo `LICENSE` (Licença MIT, `Copyright (c) 2026 Heverton Eduardo Peres`) na raiz do repositório e na raiz dos pacotes distribuídos (`.zip`, GoReleaser), validado em `gate_test.go`.
 
 ### 0.4 Separação Constituição vs. Estado Volátil (`AC-AIDD-001`)
 Dados voláteis (progresso de roadmap, cores ocupadas no catálogo, pendências pontuais) residem exclusivamente em `PALETA_CORES_SUITE.md`, `HANDOFF.md` e `MAPA_MODULOS.md` (obrigatório em Tiers 2/3 e Refatorações).
@@ -84,8 +85,8 @@ Nunca renomeie estes identificadores (quebram apps instalados, cookies e integra
 - Instalador Windows: `%LOCALAPPDATA%\KraftenSuite\<slug>`, chave `Uninstall\Kraften_<slug>`, arquivo `<slug>-KraftenSetup.exe`, perfil `Kraften\profile`.
 - Em texto visível ao usuário (UI, README, rodapés, `<title>`), use sempre **Studio Apps** e nunca "Kraften".
 
-### 2.3 Licença e Rodapé
-Todo app exibe, fixo na base, o rodapé de créditos (`AC-FOOTER-001`, Lei 11): `Licença MIT` à esquerda e `© 2026 Desenvolvido por Heverton Eduardo Peres` à direita. O rodapé nunca leva botão, link com papel de botão nem badge. Os botões de navegação ficam na barra inferior da Lei 12, separada do rodapé.
+### 2.3 Licença e Rodapé (`AC-LICENSE-001` / `AC-FOOTER-001`)
+Condição *sine qua non*: toda aplicação inclui o arquivo `LICENSE` (Licença MIT, `Copyright (c) 2026 Heverton Eduardo Peres`) na raiz do repositório e na raiz de seus pacotes distribuídos (`.zip` e arquivos Desktop), validado em `gate_test.go`. Todo app exibe, fixo na base, o rodapé de créditos (`AC-FOOTER-001`, Lei 11): `Licença MIT` à esquerda e `© 2026 Desenvolvido por Heverton Eduardo Peres` à direita. O rodapé nunca leva botão, link com papel de botão nem badge. Os botões de navegação ficam na barra inferior da Lei 12, separada do rodapé.
 
 ---
 
@@ -133,6 +134,7 @@ studio-<palavra>/
 ├── mobile/                         # (Opcional — Lojas Android/iOS) Casca Capacitor sobre web/
 │   └── capacitor.config.json
 ├── VERSION                         # Fonte única de verdade da versão (AC-VERSION-SYNC-001)
+├── LICENSE                         # Condição sine qua non: Licença MIT padrão (AC-LICENSE-001)
 ├── .goreleaser.yaml                # Empacotamento Desktop Multi-SO (.exe/.msi/.AppImage/.dmg)
 ├── arch_test.go                    # Fitness Function executável (fronteiras VSA + Anti-IDOR) (AC-ARCH-001)
 ├── gate_test.go                    # Quality Gate binário 100% em Go (-tags=gate) independente de SO (AC-GATE-001)
@@ -380,6 +382,7 @@ Pontos de quebra: mobile até `480px`, tablet de `481px` a `1023px` e desktop a 
 | **AC-DESKTOP-WIN-001 / GATE-V8** | Executáveis Windows **NUNCA** deixam tela de terminal exposta ao iniciar localmente: compilação `-H=windowsgui`, `CREATE_NO_WINDOW` em subprocessos, `icon.ico`, janela `--app=<url>` e `gate_v8` obrigatório. |
 | **AC-FLEX-SHRINK-001 / LANCADOR-PATH-001** | Filhos de `.drawer-body`/`.modal-box` exigem `flex-shrink: 0` contra esmagamento; processos GUI leem `HKCU\Environment\Path` e nunca bloqueiam o construtor de comando. |
 | **AC-PKG-UNIVERSAL-001 / VERSION-SYNC-001 / SPEC-COPY-001** | Matriz 3 camadas (`PWA+OCI+.zip` + `.goreleaser.yaml` Multi-SO + Capacitor opcional), arquivo `VERSION` propagado em 100% dos empacotados sem drift entre artefatos, e cópia fiel `docs/spec_suite_studio_apps_v8.md` embarcada em toda app. |
+| **AC-LICENSE-001** | Condição *sine qua non*: arquivo `LICENSE` (Licença MIT, `Copyright (c) 2026 Heverton Eduardo Peres`) na raiz do projeto e na raiz dos pacotes (`.zip`/GoReleaser), validado em `gate_test.go`. |
 
 ---
 
@@ -394,7 +397,7 @@ Pontos de quebra: mobile até `480px`, tablet de `481px` a `1023px` e desktop a 
 - [ ] **Paridade, Caderno & Execução Local (`AC-REA-003` / `AC-REA-004` / `AC-REA-005` / `AC-SEP-001`):** Todo app criado na suíte (novo ou refatorado) gera como **última etapa obrigatória** (após todas as auditorias e gates) o `docs/caderno-auditoria.html` (arquitetura v2 paginada, prints reais 1280px/390px, passo a passo para inicialização local, separador `•`, `ROUND_ID` limpo por rodada e prompt dinâmico bloqueado quando vazio). Em refatorações, exige também `studio-forge validate-evidence` (100% SHA-256), `studio-forge validate-parity` (zero placeholder) e `studio-gate` com `exit 0`.
 - [ ] **Swarm & Pacote (`AC-STACK-001`):** `Dockerfile` e `docker-stack.yml` na raiz do `.zip`, labels Traefik em `deploy.labels`, `network_conexao`, `tls=true`, 1 `Host(...)` literal, `PORT=8080`, `.env.example` limpo e zero segredos.
 - [ ] **Desktop Windows, Branding & Zero Terminal (`AC-BRAND-DELIVERABLES-001` / `AC-DESKTOP-WIN-001` / `AC-GATE-V8`):** Condição *sine qua non*: APP, `.exe` e `.msi` TODOS personalizados no Design System da App (`icon.ico`, metadados `.syso`, `banner.bmp`, `dialog.bmp`, `ARPPRODUCTICON`); executável GUI (`-H=windowsgui`) sem janela de terminal exposta, `CREATE_NO_WINDOW`, abertura em `--app=<url>` e `ValidarContratoV8` verde.
-- [ ] **Empacotamento Universal, Sincronia de Versão & Spec Embarcada (`AC-PKG-UNIVERSAL-001` / `AC-VERSION-SYNC-001` / `AC-SPEC-COPY-001`):** PWA completa (`manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`), `.goreleaser.yaml`, `mobile/capacitor.config.json` (se mobile em loja), `VERSION` sincronizada em `.zip`, `.exe`, `.msi`, `.AppImage`, `.dmg`, `studio-app.json`, `winres.json` e `sw.js` sem versões divergentes, e cópia fiel `docs/spec_suite_studio_apps_v8.md` verificada em `gate_test.go`.
+- [ ] **Empacotamento Universal, Sincronia de Versão, Spec & Licença (`AC-PKG-UNIVERSAL-001` / `AC-VERSION-SYNC-001` / `AC-SPEC-COPY-001` / `AC-LICENSE-001`):** PWA completa (`manifest.webmanifest`, `sw.js`, `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`), `.goreleaser.yaml`, `mobile/capacitor.config.json` (se mobile em loja), `VERSION` sincronizada em `.zip`, `.exe`, `.msi`, `.AppImage`, `.dmg`, `studio-app.json`, `winres.json` e `sw.js` sem versões divergentes, cópia fiel `docs/spec_suite_studio_apps_v8.md` e arquivo `LICENSE` (MIT) na raiz e nos pacotes verificados em `gate_test.go`.
 
 ---
 
@@ -418,7 +421,7 @@ REGRAS INEGOCIÁVEIS:
 1. Arquitetura VSA, Fitness & Gate (AC-VSA-001 / AC-ARCH-001 / AC-GATE-001): `cmd/server/main.go`, `internal/platform/*`, domínios em `internal/<dominio>/{handler,service,repository,model,service_test}.go`, `arch_test.go`, `gate_test.go` (`-tags=gate`) e `AGENTS.md` na raiz.
 2. Go 1.24+ & Supply Chain (AC-GO-MODERN-001 / AC-SUPPLY-001 / AC-PERF-001): stdlib `net/http`, `os.Root`, `time/tzdata`, `//go:embed`, `log/slog` PII-safe, `GOMEMLIMIT`, `-trimpath`, `USER 65532:65532`, `govulncheck`, streaming e índices SQL.
 3. Segurança, Dados & Auditoria (AC-TENANT-001 / AC-ERR-001 / AC-AUDIT-001 / AC-SEC-001): `actor auth.Actor` em todo repositório, `platform/errs`, `UUIDv7`, `int64` centavos, UTC RFC 3339, máquina de estados, CSP/CSRF/SSRF, Outbox, `/health` + `/ready` e graceful shutdown.
-4. Design System & Contratos: tokens `--kf-*` (85/15), zero emojis, zero `alert/confirm/prompt`, `100dvh`, teclado/`aria-live`, `@media print`, SSO (`kfsso.go` + `AC-AUTH-001`), `studio-app.json` estrito (`AC-MANIFEST-001`), `svckit` HMAC, `docker-stack.yml` Swarm (`AC-STACK-001`) no `.zip`, entregáveis Desktop (`APP + .exe + .msi` + `.goreleaser.yaml` + Capacitor) personalizados sem terminal exposto (`AC-BRAND-DELIVERABLES-001` / `AC-DESKTOP-WIN-001`), versão única `VERSION` propagada em 100% dos pacotes (`AC-VERSION-SYNC-001`) e cópia fiel `docs/spec_suite_studio_apps_v8.md` embarcada (`AC-SPEC-COPY-001`).
+4. Design System & Contratos: tokens `--kf-*` (85/15), zero emojis, zero `alert/confirm/prompt`, `100dvh`, teclado/`aria-live`, `@media print`, SSO (`kfsso.go` + `AC-AUTH-001`), `studio-app.json` estrito (`AC-MANIFEST-001`), `svckit` HMAC, `docker-stack.yml` Swarm (`AC-STACK-001`) no `.zip`, entregáveis Desktop (`APP + .exe + .msi` + `.goreleaser.yaml` + Capacitor) personalizados sem terminal exposto (`AC-BRAND-DELIVERABLES-001` / `AC-DESKTOP-WIN-001`), versão única `VERSION` propagada em 100% dos pacotes (`AC-VERSION-SYNC-001`), cópia fiel `docs/spec_suite_studio_apps_v8.md` embarcada (`AC-SPEC-COPY-001`) e `LICENSE` MIT na raiz/pacotes (`AC-LICENSE-001`).
 
 ETAPA 1 (AGUARDAR `[1] seguir` ANTES DE CODIFICAR):
 1. Se [REFACTOR]: leia 100% dos arquivos originais e entregue primeiro a Matriz de Rastreabilidade (AC-REA-001) e o plano Strangler Fig / Golden Diff (AC-REA-002).

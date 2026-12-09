@@ -187,9 +187,22 @@ func TestSpecCopyPresent(t *testing.T) {
 		t.Fatalf("copia obrigatoria docs/spec_suite_studio_apps_v8.md ausente: %v", err)
 	}
 	s := string(raw)
-	for _, ac := range []string{"AC-PKG-UNIVERSAL-001", "AC-VERSION-SYNC-001", "AC-SPEC-COPY-001"} {
+	for _, ac := range []string{"AC-PKG-UNIVERSAL-001", "AC-VERSION-SYNC-001", "AC-SPEC-COPY-001", "AC-LICENSE-001"} {
 		if !strings.Contains(s, ac) {
 			t.Errorf("copia da spec V8 desatualizada (falta %s)", ac)
+		}
+	}
+}
+
+func TestLicensePresent(t *testing.T) {
+	raw, err := os.ReadFile("LICENSE")
+	if err != nil {
+		t.Fatalf("arquivo obrigatorio LICENSE ausente na raiz: %v", err)
+	}
+	s := string(raw)
+	for _, req := range []string{"MIT License", "Heverton Eduardo Peres"} {
+		if !strings.Contains(s, req) {
+			t.Errorf("LICENSE incompleto (esperado %q)", req)
 		}
 	}
 }

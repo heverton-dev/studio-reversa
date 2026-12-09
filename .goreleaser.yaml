@@ -60,6 +60,7 @@ archives:
       - studio-app.json
       - docs/spec_suite_studio_apps_v8.md
       - VERSION
+      - LICENSE
 
 nfpms:
   - id: linux-packages

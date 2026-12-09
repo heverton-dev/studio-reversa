@@ -13,6 +13,7 @@ ROOT_FILES = [
     "studio-app.json",
     ".env.example",
     "VERSION",
+    "LICENSE",
     "go.mod",
     "go.sum",
     "AGENTS.md",
@@ -73,7 +74,7 @@ def main():
 
     with zipfile.ZipFile(OUT_ZIP, "r") as zf:
         names = set(zf.namelist())
-        for req in ("Dockerfile", "docker-stack.yml", "studio-app.json", "VERSION", "docs/spec_suite_studio_apps_v8.md"):
+        for req in ("Dockerfile", "docker-stack.yml", "studio-app.json", "VERSION", "LICENSE", "docs/spec_suite_studio_apps_v8.md"):
             if req not in names:
                 raise SystemExit(f"Arquivo obrigatorio ausente na raiz do .zip: {req}")
         z_ver = zf.read("VERSION").decode("utf-8").strip()

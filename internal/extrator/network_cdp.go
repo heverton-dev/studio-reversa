@@ -202,7 +202,7 @@ func capturarRedeDinamicaCDP(ctx context.Context, rawURL, workDir string) (*Spec
 	cctx, cancel := context.WithTimeout(ctx, 25*time.Second)
 	defer cancel()
 
-	cmd := exec.CommandContext(cctx, nodeBin, "-e", cdpRunnerScript, chromeBin, rawURL)
+	cmd := cmdSemJanelaContext(cctx, nodeBin, "-e", cdpRunnerScript, chromeBin, rawURL)
 	out, err := cmd.Output()
 	if err != nil || len(out) < 2 {
 		return nil, err

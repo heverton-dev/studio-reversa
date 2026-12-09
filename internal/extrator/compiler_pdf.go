@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"html"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -497,7 +496,7 @@ func renderPDFBytesWithChromium(ctx context.Context, htmlContent string) ([]byte
 	cctx, cancel := context.WithTimeout(ctx, 40*time.Second)
 	defer cancel()
 
-	cmd := exec.CommandContext(
+	cmd := cmdSemJanelaContext(
 		cctx,
 		chromeBin,
 		"--headless=new",

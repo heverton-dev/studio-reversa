@@ -134,7 +134,7 @@ func prepararFonte(ctx context.Context, mode, craftOverride string, p PedidoReve
 		cleanup := func() { _ = os.RemoveAll(tmpDir) }
 		cctx, cancel := context.WithTimeout(ctx, 120*time.Second)
 		defer cancel()
-		cmd := exec.CommandContext(cctx, gitBin, "clone", "--depth", "1", p.Referencia, tmpDir)
+		cmd := cmdSemJanelaContext(cctx, gitBin, "clone", "--depth", "1", p.Referencia, tmpDir)
 		if out, err := cmd.CombinedOutput(); err != nil {
 			cleanup()
 			return nil, fmt.Errorf("git clone falhou: %v (%s)", err, strings.TrimSpace(string(out)))
@@ -170,12 +170,12 @@ func prepararFonte(ctx context.Context, mode, craftOverride string, p PedidoReve
 func enriquecerAPK(ctx context.Context, apkFile, tmpDir string) {
 	if apktool, err := exec.LookPath("apktool"); err == nil {
 		cctx, cancel := context.WithTimeout(ctx, 75*time.Second)
-		_ = exec.CommandContext(cctx, apktool, "d", "-f", "-s", "-o", filepath.Join(tmpDir, "_apktool_res"), apkFile).Run()
+		_ = cmdSemJanelaContext(cctx, apktool, "d", "-f", "-s", "-o", filepath.Join(tmpDir, "_apktool_res"), apkFile).Run()
 		cancel()
 	}
 	if jadx, err := exec.LookPath("jadx"); err == nil {
 		cctx, cancel := context.WithTimeout(ctx, 90*time.Second)
-		_ = exec.CommandContext(cctx, jadx, "--no-res", "-d", filepath.Join(tmpDir, "_jadx_src"), apkFile).Run()
+		_ = cmdSemJanelaContext(cctx, jadx, "--no-res", "-d", filepath.Join(tmpDir, "_jadx_src"), apkFile).Run()
 		cancel()
 	}
 }
@@ -198,7 +198,7 @@ func enriquecerASARRecursivo(ctx context.Context, rootDir string) {
 		}
 		cctx, cancel := context.WithTimeout(ctx, 45*time.Second)
 		dst := filepath.Join(rootDir, fmt.Sprintf("_unpacked_asar_%02d", i+1))
-		_ = exec.CommandContext(cctx, asarBin, "extract", a, dst).Run()
+		_ = cmdSemJanelaContext(cctx, asarBin, "extract", a, dst).Run()
 		cancel()
 	}
 }
@@ -359,7 +359,7 @@ func tentarDumpDOMChromium(ctx context.Context, rawURL string) []byte {
 	}
 	cctx, cancel := context.WithTimeout(ctx, 25*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(cctx, bin,
+	cmd := cmdSemJanelaContext(cctx, bin,
 		"--headless=new",
 		"--no-sandbox",
 		"--disable-gpu",
@@ -484,7 +484,7 @@ func tentarCraftCLI(ctx context.Context, override, alvo string) []byte {
 	}
 	cctx, cancel := context.WithTimeout(ctx, 45*time.Second)
 	defer cancel()
-	out, err := exec.CommandContext(cctx, bin, "--deep", "--json", "triage", "--target", alvo).CombinedOutput()
+	out, err := cmdSemJanelaContext(cctx, bin, "--deep", "--json", "triage", "--target", alvo).CombinedOutput()
 	if err != nil {
 		return nil
 	}

@@ -1,0 +1,97 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package Name="Studio Reversa"
+           Manufacturer="Heverton Eduardo Peres"
+           Version="4.0.0.0"
+           UpgradeCode="B4F9E21A-7C3D-4A88-9F1E-5D6B2A1C8E40"
+           Scope="perUser"
+           Language="1033"
+           Codepage="1252">
+    <MajorUpgrade DowngradeErrorMessage="Uma versao mais recente do Studio Reversa ja esta instalada." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="StudioReversaIcon" SourceFile="assets\installer\studio-reversa.ico" />
+    <Property Id="ARPPRODUCTICON" Value="StudioReversaIcon" />
+    <Property Id="ARPHELPLINK" Value="https://studio-reversa.hevertonperes.org" />
+    <Property Id="ARPCOMMENTS" Value="Extrator Universal de Spec Suite • Design System Studio Apps v8" />
+
+    <WixVariable Id="WixUIBannerBmp" Value="assets\installer\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="assets\installer\dialog.bmp" />
+    <WixVariable Id="WixUILicenseRtf" Value="assets\installer\license.rtf" />
+    <ui:WixUI Id="WixUI_Minimal" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="KraftenSuiteDir" Name="KraftenSuite">
+        <Directory Id="INSTALLFOLDER" Name="studio-reversa">
+          <Directory Id="BinDir" Name="bin" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="Studio Reversa" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="ProductFeature" Title="Studio Reversa Desktop" Level="1">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="EnvSampleFile" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <Component Id="MainExecutable" Directory="BinDir" Guid="91D48F22-4B7A-4F62-B390-7F4C82D1E501">
+      <RegistryValue Root="HKCU"
+                     Key="Software\KraftenSuite\studio-reversa"
+                     Name="installed"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+      <File Id="StudioReversaExe"
+            Source="bin\studio-reversa.exe" />
+    </Component>
+
+    <Component Id="EnvSampleFile" Directory="INSTALLFOLDER" Guid="6E3A1C90-8D21-4510-9B54-1A7E290C4B02">
+      <RegistryValue Root="HKCU"
+                     Key="Software\KraftenSuite\studio-reversa"
+                     Name="env_sample"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+      <File Id="EnvExample"
+            Source=".env.example" />
+    </Component>
+
+    <Component Id="StartMenuShortcut" Directory="ApplicationProgramsFolder" Guid="2F8B4D11-6C9E-4B18-8A32-0C9E74A1D603">
+      <Shortcut Id="ApplicationStartMenuShortcut"
+                Name="Studio Reversa"
+                Description="Extrator Universal de Spec Suite"
+                Target="[BinDir]studio-reversa.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="StudioReversaIcon" />
+      <RemoveFolder Id="RemoveProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU"
+                     Key="Software\KraftenSuite\studio-reversa"
+                     Name="start_menu_shortcut"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcut" Directory="DesktopFolder" Guid="4A7C9E33-1F0B-4E29-A715-8D2F61C0E704">
+      <Shortcut Id="ApplicationDesktopShortcut"
+                Name="Studio Reversa"
+                Description="Extrator Universal de Spec Suite"
+                Target="[BinDir]studio-reversa.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="StudioReversaIcon" />
+      <RegistryValue Root="HKCU"
+                     Key="Software\KraftenSuite\studio-reversa"
+                     Name="desktop_shortcut"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+    </Component>
+  </Package>
+</Wix>

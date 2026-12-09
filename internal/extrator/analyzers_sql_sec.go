@@ -28,7 +28,7 @@ func analisarSQLeBancos(rel, ext, fullPath, txt string, addEv func(tipo, dom, no
 	if ext == ".db" || ext == ".sqlite" || ext == ".sqlite3" {
 		if sqlBin, err := exec.LookPath("sqlite3"); err == nil {
 			cctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
-			out, err := exec.CommandContext(cctx, sqlBin, "-readonly", fullPath, ".schema").Output()
+			out, err := cmdSemJanelaContext(cctx, sqlBin, "-readonly", fullPath, ".schema").Output()
 			cancel()
 			if err == nil && len(out) > 0 {
 				bancoSet["SQLite Binary DB"] = struct{}{}

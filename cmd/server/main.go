@@ -5,10 +5,12 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"syscall"
 	"time"
 	_ "time/tzdata"
@@ -26,10 +28,26 @@ func main() {
 	extractSlug := flag.String("slug", "app-alvo", "Slug para o pacote gerado pelo modo --extract")
 	extractTipo := flag.String("tipo", "pasta", "Tipo de origem: pasta|zip|github|url|binario|electron|tauri|apk|ipa")
 	extractOut := flag.String("out", "./out/spec-gerada", "Diretorio de saida no modo --extract")
+	noBrowser := flag.Bool("no-browser", false, "Nao abrir janela do navegador automaticamente no modo desktop")
 	flag.Parse()
 
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 	cfg := config.Load()
+	var logOut io.Writer = os.Stdout
+	if isWindowsDesktopMode() && *extractTarget == "" {
+		_ = os.MkdirAll(cfg.DataDir, 0o700)
+		if lf, lerr := os.OpenFile(filepath.Join(cfg.DataDir, "studio-reversa.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0o600); lerr == nil {
+			defer lf.Close()
+			logOut = lf
+		}
+	}
+	logger := slog.New(slog.NewJSONHandler(logOut, &slog.HandlerOptions{Level: slog.LevelInfo}))
+
+	if *extractTarget == "" && isWindowsDesktopMode() && instanciaLocalAtiva(cfg.Port) {
+		if !*noBrowser {
+			abrirJanelaAppLocal("http://127.0.0.1:" + cfg.Port)
+		}
+		return
+	}
 
 	repo, err := extrator.NewRepository(cfg.DataDir)
 	if err != nil {
@@ -96,6 +114,18 @@ func main() {
 			stop()
 		}
 	}()
+
+	if isWindowsDesktopMode() && !*noBrowser {
+		go func() {
+			for i := 0; i < 30; i++ {
+				if instanciaLocalAtiva(cfg.Port) {
+					abrirJanelaAppLocal("http://127.0.0.1:" + cfg.Port)
+					return
+				}
+				time.Sleep(100 * time.Millisecond)
+			}
+		}()
+	}
 
 	<-ctx.Done()
 	shCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)

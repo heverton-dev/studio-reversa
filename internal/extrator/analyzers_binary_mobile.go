@@ -107,7 +107,7 @@ func analisarBinarioProfundo(full, rel string) (SpecBinarioInfo, bool) {
 	// Motor GNU file -b
 	if fileBin, err := exec.LookPath("file"); err == nil {
 		cctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		if out, err := exec.CommandContext(cctx, fileBin, "-b", full).Output(); err == nil {
+		if out, err := cmdSemJanelaContext(cctx, fileBin, "-b", full).Output(); err == nil {
 			bi.MagicFile = strings.TrimSpace(string(out))
 		}
 		cancel()
@@ -118,7 +118,7 @@ func analisarBinarioProfundo(full, rel string) (SpecBinarioInfo, bool) {
 		if st, err := os.Stat(full); err == nil && st.Size() <= 40<<20 {
 			if r2Bin, err := exec.LookPath("r2"); err == nil {
 				cctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-				out, err := exec.CommandContext(cctx, r2Bin, "-q", "-e", "bin.relocs.apply=true", "-c", "aa; aflj", full).Output()
+				out, err := cmdSemJanelaContext(cctx, r2Bin, "-q", "-e", "bin.relocs.apply=true", "-c", "aa; aflj", full).Output()
 				cancel()
 				if err == nil && len(out) > 2 {
 					var fns []struct {
@@ -147,7 +147,7 @@ func analisarBinarioProfundo(full, rel string) (SpecBinarioInfo, bool) {
 								continue
 							}
 							pctx, pcancel := context.WithTimeout(context.Background(), 6*time.Second)
-							pout, perr := exec.CommandContext(pctx, r2Bin, "-q", "-e", "bin.relocs.apply=true", "-c", "aa; s "+fn.Endereco+"; pdc", full).Output()
+							pout, perr := cmdSemJanelaContext(pctx, r2Bin, "-q", "-e", "bin.relocs.apply=true", "-c", "aa; s "+fn.Endereco+"; pdc", full).Output()
 							pcancel()
 							if perr == nil {
 								txt := strings.TrimSpace(string(pout))
@@ -201,7 +201,7 @@ func executarGhidraHeadless(full string) []SpecDecompFunc {
 
 	cctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(cctx, headlessBin, tmpProj, "revproj",
+	cmd := cmdSemJanelaContext(cctx, headlessBin, tmpProj, "revproj",
 		"-import", full,
 		"-scriptPath", scriptDir,
 		"-postScript", "ExportDecompile.java", outJSON,

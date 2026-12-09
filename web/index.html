@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Reversa • Extrator Universal de Spec Suite</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/tokens/tokens.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-wrap">
+        <div class="brand-squircle" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 8L12 4L19 8V16L12 20L5 16V8Z"></path>
+            <path d="M5 8L12 12L19 8M12 12V20"></path>
+          </svg>
+        </div>
+        <div class="brand-title"><strong>Studio</strong> <span>Reversa</span></div>
+      </div>
+
+      <nav class="header-tabs" aria-label="Navegacao principal">
+        <button type="button" class="htab-btn active" data-tab="extrair">
+          <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          <span>Extrair</span>
+        </button>
+        <button type="button" class="htab-btn" data-tab="historico">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+          <span>Historico</span>
+        </button>
+        <button type="button" class="htab-btn" data-tab="motores">
+          <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+          <span>Motores</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="btnTema" aria-label="Alternar tema">
+          <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg>
+        </button>
+        <button type="button" class="icon-btn" data-kf-launcher aria-label="Roteador Studio Apps">
+          <svg viewBox="0 0 24 24">
+            <rect x="4" y="4" width="3" height="3"></rect><rect x="10.5" y="4" width="3" height="3"></rect><rect x="17" y="4" width="3" height="3"></rect>
+            <rect x="4" y="10.5" width="3" height="3"></rect><rect x="10.5" y="10.5" width="3" height="3"></rect><rect x="17" y="10.5" width="3" height="3"></rect>
+            <rect x="4" y="17" width="3" height="3"></rect><rect x="10.5" y="17" width="3" height="3"></rect><rect x="17" y="17" width="3" height="3"></rect>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnMenuGaveta" aria-label="Abrir manual e menu">
+          <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section id="tab-extrair" class="tab-pane active">
+        <div class="card">
+          <h1 class="card-title">Extrator Universal de Spec Suite</h1>
+          <p class="card-desc">Gera automaticamente a Constituicao Tecnologica e o Blueprint Nanometrico Sharded com contratos IR SHA-256 e auditoria WCAG AAA.</p>
+
+          <div id="msgForm" class="inline-msg" role="status" aria-live="polite"></div>
+
+          <div class="seg-row" id="origemTabs">
+            <button type="button" class="seg-btn active" data-origem="url">URL Web</button>
+            <button type="button" class="seg-btn" data-origem="github">Repo Git</button>
+            <button type="button" class="seg-btn" data-origem="zip">Upload ZIP • APK • Binario</button>
+            <button type="button" class="seg-btn" id="btnOrigemPasta" data-origem="pasta">Pasta • Binario Local</button>
+          </div>
+
+          <form id="formExtracao">
+            <div class="grid-2">
+              <div class="field-group" id="grupoRefTexto">
+                <label class="field-label" for="inputRef" id="lblRef">URL da Aplicacao</label>
+                <input type="text" id="inputRef" class="field-input" placeholder="https://sua-aplicacao.org">
+              </div>
+
+              <div class="field-group" id="grupoUpload" style="display:none;">
+                <label class="field-label" for="inputArquivo">Arquivo (.zip, .apk, .ipa, .exe, .asar)</label>
+                <input type="file" id="inputArquivo" class="field-input">
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="inputSlug">Slug da Spec</label>
+                <input type="text" id="inputSlug" class="field-input" placeholder="ex: nps-conexao" required>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="selectTipoUpload" id="lblSubtipo">Tipo Tecnico</label>
+                <select id="selectTipoUpload" class="field-select">
+                  <option value="url">WebApp • SaaS (URL)</option>
+                  <option value="github">Repositorio Git HTTPS</option>
+                  <option value="zip">Pacote ZIP (Codigo Fonte)</option>
+                  <option value="electron">Desktop Electron (.asar / zip)</option>
+                  <option value="tauri">Desktop Tauri</option>
+                  <option value="apk">Android APK</option>
+                  <option value="ipa">iOS IPA</option>
+                  <option value="binario">Binario Nativo (EXE • ELF • DLL)</option>
+                  <option value="pasta">Diretorio Local (Modo Desktop)</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="selectBaseLegal">Base Legal (Gate 1)</label>
+                <select id="selectBaseLegal" class="field-select">
+                  <option value="software_proprio">Software Proprio</option>
+                  <option value="interoperabilidade_licenca">Interoperabilidade / Licenca</option>
+                  <option value="pesquisa_autorizada">Pesquisa Autorizada</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-check">
+                <input type="checkbox" id="chkVendorLock" checked>
+                <span>Mapear e sugerir quebra de Vendor-Lock (PARITY_MATRIX.json)</span>
+              </label>
+            </div>
+
+            <div class="actions-row">
+              <button type="submit" id="btnIniciar" class="btn-primary">Iniciar Engenharia Reversa</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section id="tab-historico" class="tab-pane">
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:0.85rem;">
+            <div>
+              <h2 class="card-title">Historico de Especificacoes Extraidas</h2>
+              <p class="card-desc" style="margin-bottom:0;">Inspecione documentos, baixe o Bundle .zip ou remova execucoes falhas e antigas.</p>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-danger-ghost" id="btnLimparFalhos" style="display:none;">Limpar Falhos</button>
+              <button type="button" class="btn-ghost" id="btnAtualizarHistorico">Atualizar</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Slug</th>
+                  <th>Origem</th>
+                  <th>Status</th>
+                  <th>Arquivos</th>
+                  <th>Rotas • Ops</th>
+                  <th>Tabelas • Simb</th>
+                  <th>Acoes</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyHistorico">
+                <tr><td colspan="7">Carregando registros...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager-bar" id="histPager"></div>
+        </div>
+      </section>
+
+      <section id="tab-motores" class="tab-pane">
+        <div class="card">
+          <h2 class="card-title">Motores e Capacidades do Ambiente</h2>
+          <p class="card-desc" id="descModo">Verificando ambiente de execucao...</p>
+          <div class="engines-grid" id="gridEngines"></div>
+          <div class="pager-bar" id="engPager"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-credits">
+      <span>Licença MIT</span>
+      <span>© 2026 Desenvolvido por Heverton Eduardo Peres</span>
+    </footer>
+
+    <nav class="app-botnav" aria-label="Navegacao mobile">
+      <button type="button" class="botnav-btn active" data-tab="extrair">
+        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+        <span>Extrair</span>
+      </button>
+      <button type="button" class="botnav-btn" data-tab="historico">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+        <span>Historico</span>
+      </button>
+      <button type="button" class="botnav-btn" data-tab="motores">
+        <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"></rect><line x1="9" y1="9" x2="15" y2="9"></line></svg>
+        <span>Motores</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal Ao Vivo SSE (Lei 7) -->
+  <div id="modalSSE" class="modal-overlay">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalSSETitulo">
+      <div class="modal-header">
+        <div>
+          <strong id="modalSSETitulo">Extracao em Tempo Real</strong>
+          <div id="modalSSESub" style="font-size:0.78rem; color:var(--kf-text-secondary);">Aguardando eventos...</div>
+        </div>
+        <button type="button" class="icon-btn" id="btnFecharSSE" aria-label="Fechar modal">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="sseProgressHeader" class="sse-progress-head">
+          <div class="sse-stage-meta">
+            <span id="sseStageBadge" class="pill pill-warn">queued</span>
+            <strong id="sseStageTitle">Aguardando eventos...</strong>
+          </div>
+          <span id="sseProgressPct" class="sse-pct">0%</span>
+        </div>
+        <div class="progress-track"><div id="sseProgressBar" class="progress-fill"></div></div>
+        <div id="ssePipelineSteps" class="sse-steps" aria-label="Etapas do pipeline forense">
+          <div class="sse-step" data-step="1">
+            <div class="sse-step-top"><span class="sse-step-dot"></span><span class="sse-step-name">1/5 Scout</span></div>
+            <div class="sse-step-desc">Gate Legal e Fonte</div>
+          </div>
+          <div class="sse-step" data-step="2">
+            <div class="sse-step-top"><span class="sse-step-dot"></span><span class="sse-step-name">2/5 Archaeologist</span></div>
+            <div class="sse-step-desc">SHA-256 e Escavacao</div>
+          </div>
+          <div class="sse-step" data-step="3">
+            <div class="sse-step-top"><span class="sse-step-dot"></span><span class="sse-step-name">3/5 Detective</span></div>
+            <div class="sse-step-desc">AST, Rotas, RN e RLS</div>
+          </div>
+          <div class="sse-step" data-step="4">
+            <div class="sse-step-top"><span class="sse-step-dot"></span><span class="sse-step-name">4/5 Writer</span></div>
+            <div class="sse-step-desc">Spec Suite e Docs</div>
+          </div>
+          <div class="sse-step" data-step="5">
+            <div class="sse-step-top"><span class="sse-step-dot"></span><span class="sse-step-name">5/5 Reviewer</span></div>
+            <div class="sse-step-desc">Paridade e Bundle</div>
+          </div>
+        </div>
+        <div id="sseLogs" class="sse-timeline" role="log" aria-live="polite"></div>
+        <div id="ssePreviewBox" style="display:none;">
+          <div class="preview-head-row">
+            <div class="field-label" style="margin:0;">Inspecao Cirurgica Multi-Documento</div>
+            <div class="md-mode-toggle" id="mdModeToggle" role="group" aria-label="Modo de visualizacao do documento">
+              <button type="button" class="btn-tbl-primary" data-md-mode="visual">Visual</button>
+              <button type="button" class="btn-tbl" data-md-mode="raw">Fonte .md</button>
+            </div>
+          </div>
+          <div class="preview-tabs" id="previewTabs">
+            <button type="button" class="seg-btn active" data-doc="constituicao">Constituicao</button>
+            <button type="button" class="seg-btn" data-doc="index_master">Index Master</button>
+            <button type="button" class="seg-btn" data-doc="regras_adrs">Regras &amp; ADRs</button>
+            <button type="button" class="seg-btn" data-doc="grafo_sizing">Grafo &amp; Sizing</button>
+            <button type="button" class="seg-btn" data-doc="api_paginas">Rotas &amp; Ops</button>
+            <button type="button" class="seg-btn" data-doc="dados_rls">Dados &amp; RLS</button>
+            <button type="button" class="seg-btn" data-doc="simbolos">Simbolos</button>
+            <button type="button" class="seg-btn" data-doc="forense">Forense</button>
+            <button type="button" class="seg-btn" data-doc="rede">Rede &amp; Decomp</button>
+          </div>
+          <div id="parityBar" class="parity-bar" style="display:none;">
+            <span class="field-label" style="margin:0;white-space:nowrap;">Check Paridade:</span>
+            <select id="selParidadeComparar" class="field-select-sm" aria-label="Selecionar projeto reconstruido"></select>
+            <button type="button" class="btn-tbl-primary" id="btnCheckParidade">Comparar 1:1</button>
+          </div>
+          <div id="ssePreviewRich" class="preview-md-rich"></div>
+          <pre id="ssePreviewPre" class="preview-md" style="display:none;"></pre>
+        </div>
+      </div>
+      <div class="modal-footer" id="modalSSEFooter">
+        <a id="lnkDocsMiniSite" class="btn-ghost" style="display:none;" target="_blank" rel="noopener">Mini-Site Docs</a>
+        <a id="lnkDownPDF" class="btn-ghost" style="display:none;" download>Dossie PDF</a>
+        <a id="lnkDownConst" class="btn-ghost" style="display:none;" download>Baixar Constituicao (.md)</a>
+        <a id="lnkDownBundle" class="btn-primary" style="display:none;" download>Baixar Spec Suite Completa (.zip)</a>
+        <button type="button" class="btn-ghost" id="btnFecharSSEFooter">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Proprietario de Confirmacao de Exclusao (Lei 7) -->
+  <div id="modalConfirmDelete" class="modal-overlay">
+    <div class="modal-box" style="max-width:440px;" role="dialog" aria-modal="true" aria-labelledby="modalDelTitulo">
+      <div class="modal-header">
+        <strong id="modalDelTitulo">Confirmar Exclusao</strong>
+        <button type="button" class="icon-btn" id="btnFecharDel" aria-label="Fechar confirmacao">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="modalDelTexto" class="card-desc" style="margin-bottom:0;"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-ghost" id="btnCancelarDel">Cancelar</button>
+        <button type="button" class="btn-danger-ghost" id="btnConfirmarDel">Excluir Permanentemente</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gaveta Lateral 440px -->
+  <div id="drawerOverlay" class="drawer-overlay">
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Manual Studio Reversa">
+      <div class="modal-header">
+        <strong>Manual • 3 Caminhos AIDD</strong>
+        <button type="button" class="icon-btn" id="btnFecharGaveta" aria-label="Fechar gaveta">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="drawer-body">
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="card-title">Caminho 1 • Novo App no Padrao</h3>
+          <p class="card-desc" style="margin-bottom:0;">Use spec_constituicao_&lt;slug&gt;.md + 02_DESIGN_SYSTEM_PIXEL.md para construir novas apps com a mesma arquitetura e design system.</p>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="card-title">Caminho 2 • Refatorar App Legado</h3>
+          <p class="card-desc" style="margin-bottom:0;">Use spec_constituicao_&lt;slug&gt;.md + PARITY_MATRIX.json para migrar sistemas antigos e eliminar vendor-lock.</p>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="card-title">Caminho 3 • Recriacao 1:1</h3>
+          <p class="card-desc" style="margin-bottom:0;">Use 00_INDEX_MASTER.md e carregue um dominio por vez de 05_DOMINIOS/*.md sem estourar tokens.</p>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <h3 class="card-title">Servidor MCP Nativo (/mcp)</h3>
+          <p class="card-desc">Conecte Antigravity, Claude Code ou Cursor diretamente nas 5 ferramentas forenses do Studio Reversa.</p>
+          <pre id="mcpConfigPre" class="mcp-pre">Carregando manifesto MCP...</pre>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:0.55rem;">
+            <button type="button" class="btn-tbl-primary" id="btnCopiarMCP">Copiar Config MCP</button>
+            <span id="mcpCopyStatus" style="font-size:0.75rem;color:var(--kf-status-ok);"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+  <script src="https://laucher.vpsconexao.org/widget.js" data-app="studio-reversa"></script>
+</body>
+</html>

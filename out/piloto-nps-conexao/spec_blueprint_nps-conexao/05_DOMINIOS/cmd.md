@@ -1,0 +1,56 @@
+# 05 • Dominio `cmd` (nps-conexao)
+
+| EvidenceID | Tipo | Elemento | Origem |
+| :--- | :--- | :--- | :--- |
+| `EV-0002` | `rota` | ANY /login | `cmd/server/main.go` |
+| `EV-0003` | `rota` | ANY /logout | `cmd/server/main.go` |
+| `EV-0004` | `rota` | ANY /dashboard | `cmd/server/main.go` |
+| `EV-0005` | `rota` | ANY /api/admin/tratativa | `cmd/server/main.go` |
+| `EV-0006` | `rota` | ANY /api/admin/export/csv | `cmd/server/main.go` |
+| `EV-0007` | `rota` | ANY /api/admin/metricas | `cmd/server/main.go` |
+| `EV-0008` | `rota` | ANY /api/admin/feedbacks | `cmd/server/main.go` |
+| `EV-0009` | `rota` | ANY /api/admin/feedbacks/ | `cmd/server/main.go` |
+| `EV-0010` | `rota` | ANY /p/ | `cmd/server/main.go` |
+| `EV-0011` | `rota` | ANY /evento/ | `cmd/server/main.go` |
+| `EV-0012` | `rota` | ANY /api/public/feedback | `cmd/server/main.go` |
+| `EV-0013` | `rota` | ANY /api/public/consentimento | `cmd/server/main.go` |
+| `EV-0014` | `rota` | ANY /api/webhook/evolution | `cmd/server/main.go` |
+| `EV-0015` | `rota` | ANY /admin | `cmd/server/main.go` |
+| `EV-0016` | `rota` | ANY /api/admin/overview | `cmd/server/main.go` |
+| `EV-0017` | `rota` | ANY /api/admin/andon | `cmd/server/main.go` |
+| `EV-0018` | `rota` | ANY /api/admin/sandbox | `cmd/server/main.go` |
+| `EV-0019` | `rota` | ANY /api/admin/health | `cmd/server/main.go` |
+| `EV-0020` | `rota` | ANY /api/admin/crons | `cmd/server/main.go` |
+| `EV-0021` | `rota` | ANY /api/admin/whatsapp/template | `cmd/server/main.go` |
+| `EV-0022` | `rota` | ANY /api/admin/whatsapp/teste | `cmd/server/main.go` |
+| `EV-0023` | `rota` | ANY /api/admin/protheus/testar | `cmd/server/main.go` |
+| `EV-0024` | `rota` | ANY /api/admin/protheus/carga | `cmd/server/main.go` |
+| `EV-0025` | `rota` | ANY /api/admin/protheus/config | `cmd/server/main.go` |
+| `EV-0026` | `rota` | ANY /api/admin/perguntas | `cmd/server/main.go` |
+| `EV-0027` | `rota` | ANY /api/admin/perguntas/toggle | `cmd/server/main.go` |
+| `EV-0028` | `rota` | ANY /api/admin/perguntas/reordenar | `cmd/server/main.go` |
+| `EV-0029` | `rota` | ANY /api/admin/fila | `cmd/server/main.go` |
+| `EV-0030` | `rota` | ANY /api/admin/fila/reenviar | `cmd/server/main.go` |
+| `EV-0031` | `rota` | ANY /api/admin/blacklist | `cmd/server/main.go` |
+| `EV-0032` | `rota` | ANY /api/admin/usuarios | `cmd/server/main.go` |
+| `EV-0033` | `rota` | ANY /api/admin/auditoria | `cmd/server/main.go` |
+| `EV-0034` | `rota` | ANY /api/admin/logs/filtrados | `cmd/server/main.go` |
+| `EV-0035` | `rota` | ANY /api/admin/logs/limpar | `cmd/server/main.go` |
+| `EV-0036` | `rota` | ANY /api/admin/survey/tema | `cmd/server/main.go` |
+| `EV-0037` | `rota` | ANY /api/admin/metas | `cmd/server/main.go` |
+| `EV-0038` | `rota` | ANY /api/admin/e2e/executar | `cmd/server/main.go` |
+| `EV-0039` | `rota` | ANY /api/admin/e2e/link-teste | `cmd/server/main.go` |
+| `EV-0040` | `rota` | ANY /api/admin/e2e/promover | `cmd/server/main.go` |
+| `EV-0041` | `rota` | ANY /api/admin/evento/qrcode | `cmd/server/main.go` |
+| `EV-0042` | `rota` | ANY /api/admin/backup/sqlite | `cmd/server/main.go` |
+| `EV-0043` | `rota` | ANY /api/admin/demo/limpar | `cmd/server/main.go` |
+| `EV-0044` | `rota` | ANY /api/admin/survey/perguntas | `cmd/server/main.go` |
+| `EV-0045` | `rota` | ANY /api/admin/operacao/carga | `cmd/server/main.go` |
+| `EV-0046` | `rota` | ANY /api/admin/operacao/disparo | `cmd/server/main.go` |
+| `EV-0047` | `rota` | ANY /api/admin/logs | `cmd/server/main.go` |
+| `EV-0048` | `rota` | ANY /api/admin/config | `cmd/server/main.go` |
+| `EV-0049` | `rota` | ANY /static/ | `cmd/server/main.go` |
+| `EV-0050` | `rota` | ANY /favicon.png | `cmd/server/main.go` |
+| `EV-0051` | `rota` | ANY /favicon.svg | `cmd/server/main.go` |
+| `EV-0052` | `rota` | ANY /favicon.ico | `cmd/server/main.go` |
+| `EV-0053` | `rota` | ANY / | `cmd/server/main.go` |

@@ -1,0 +1,20 @@
+{
+  "rev-20261208-201117-11e9178088bb": {
+    "id": "rev-20261208-201117-11e9178088bb",
+    "slug": "nps-conexao",
+    "tipo_origem": "pasta",
+    "referencia": "d:\\50_BACKUPS\\2026-10-27\\01_projetos_apps\\02--PESSOAIS\\proj--VNC\\nps-conexao-intelligence",
+    "base_legal": "software_proprio",
+    "quebrar_vendor_lock": true,
+    "status": "completed",
+    "etapa_atual": "Concluido • Spec Suite pronta para download",
+    "progresso_pct": 100,
+    "arquivos_total": 78,
+    "evidencias_total": 73,
+    "rotas_total": 52,
+    "alertas_wcag": 0,
+    "criado_em_utc": "2026-12-08T20:11:17Z",
+    "atualizado_em_utc": "2026-12-08T20:11:19Z",
+    "duracao_ms": 1923
+  }
+}

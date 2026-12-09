@@ -1,0 +1,590 @@
+{
+  "schema": "reversa.paridade.v1",
+  "job_id": "rev-20261208-201117-11e9178088bb",
+  "itens": [
+    {
+      "evidence_id": "EV-0001",
+      "funcionalidade_original": "Dockerfile containerizacao",
+      "tipo": "infra",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/infra",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0002",
+      "funcionalidade_original": "ANY /login",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0003",
+      "funcionalidade_original": "ANY /logout",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0004",
+      "funcionalidade_original": "ANY /dashboard",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0005",
+      "funcionalidade_original": "ANY /api/admin/tratativa",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0006",
+      "funcionalidade_original": "ANY /api/admin/export/csv",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0007",
+      "funcionalidade_original": "ANY /api/admin/metricas",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0008",
+      "funcionalidade_original": "ANY /api/admin/feedbacks",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0009",
+      "funcionalidade_original": "ANY /api/admin/feedbacks/",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0010",
+      "funcionalidade_original": "ANY /p/",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0011",
+      "funcionalidade_original": "ANY /evento/",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0012",
+      "funcionalidade_original": "ANY /api/public/feedback",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0013",
+      "funcionalidade_original": "ANY /api/public/consentimento",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0014",
+      "funcionalidade_original": "ANY /api/webhook/evolution",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0015",
+      "funcionalidade_original": "ANY /admin",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0016",
+      "funcionalidade_original": "ANY /api/admin/overview",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0017",
+      "funcionalidade_original": "ANY /api/admin/andon",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0018",
+      "funcionalidade_original": "ANY /api/admin/sandbox",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0019",
+      "funcionalidade_original": "ANY /api/admin/health",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0020",
+      "funcionalidade_original": "ANY /api/admin/crons",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0021",
+      "funcionalidade_original": "ANY /api/admin/whatsapp/template",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0022",
+      "funcionalidade_original": "ANY /api/admin/whatsapp/teste",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0023",
+      "funcionalidade_original": "ANY /api/admin/protheus/testar",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0024",
+      "funcionalidade_original": "ANY /api/admin/protheus/carga",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0025",
+      "funcionalidade_original": "ANY /api/admin/protheus/config",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0026",
+      "funcionalidade_original": "ANY /api/admin/perguntas",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0027",
+      "funcionalidade_original": "ANY /api/admin/perguntas/toggle",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0028",
+      "funcionalidade_original": "ANY /api/admin/perguntas/reordenar",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0029",
+      "funcionalidade_original": "ANY /api/admin/fila",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0030",
+      "funcionalidade_original": "ANY /api/admin/fila/reenviar",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0031",
+      "funcionalidade_original": "ANY /api/admin/blacklist",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0032",
+      "funcionalidade_original": "ANY /api/admin/usuarios",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0033",
+      "funcionalidade_original": "ANY /api/admin/auditoria",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0034",
+      "funcionalidade_original": "ANY /api/admin/logs/filtrados",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0035",
+      "funcionalidade_original": "ANY /api/admin/logs/limpar",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0036",
+      "funcionalidade_original": "ANY /api/admin/survey/tema",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0037",
+      "funcionalidade_original": "ANY /api/admin/metas",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0038",
+      "funcionalidade_original": "ANY /api/admin/e2e/executar",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0039",
+      "funcionalidade_original": "ANY /api/admin/e2e/link-teste",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0040",
+      "funcionalidade_original": "ANY /api/admin/e2e/promover",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0041",
+      "funcionalidade_original": "ANY /api/admin/evento/qrcode",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0042",
+      "funcionalidade_original": "ANY /api/admin/backup/sqlite",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0043",
+      "funcionalidade_original": "ANY /api/admin/demo/limpar",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0044",
+      "funcionalidade_original": "ANY /api/admin/survey/perguntas",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0045",
+      "funcionalidade_original": "ANY /api/admin/operacao/carga",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0046",
+      "funcionalidade_original": "ANY /api/admin/operacao/disparo",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0047",
+      "funcionalidade_original": "ANY /api/admin/logs",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0048",
+      "funcionalidade_original": "ANY /api/admin/config",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0049",
+      "funcionalidade_original": "ANY /static/",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0050",
+      "funcionalidade_original": "ANY /favicon.png",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0051",
+      "funcionalidade_original": "ANY /favicon.svg",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0052",
+      "funcionalidade_original": "ANY /favicon.ico",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0053",
+      "funcionalidade_original": "ANY /",
+      "tipo": "rota",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/cmd",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0054",
+      "funcionalidade_original": "Integracao externa evoapi.vpsconexao.org",
+      "tipo": "integracao",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/integracoes",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0055",
+      "funcionalidade_original": "Docker Compose",
+      "tipo": "infra",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/infra",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0056",
+      "funcionalidade_original": "Integracao externa nps.vpsconexao.org",
+      "tipo": "integracao",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/integracoes",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0057",
+      "funcionalidade_original": "Integracao externa legoloop.dev",
+      "tipo": "integracao",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/integracoes",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0058",
+      "funcionalidade_original": "Integracao externa g.page",
+      "tipo": "integracao",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/integracoes",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0059",
+      "funcionalidade_original": "Tabela app_config",
+      "tipo": "entidade",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/database",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0060",
+      "funcionalidade_original": "Tabela app_usuarios",
+      "tipo": "entidade",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/database",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0061",
+      "funcionalidade_original": "Tabela survey_perguntas",
+      "tipo": "entidade",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/database",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0062",
+      "funcionalidade_original": "Tabela nps_disparos",
+      "tipo": "entidade",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/database",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0063",
+      "funcionalidade_original": "Tabela nps_respostas",
+      "tipo": "entidade",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/database",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0064",
+      "funcionalidade_original": "Tabela nps_tratativas_cs",
+      "tipo": "entidade",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/database",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0065",
+      "funcionalidade_original": "Tabela app_logs",
+      "tipo": "entidade",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/database",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0066",
+      "funcionalidade_original": "Tabela blacklist_optout",
+      "tipo": "entidade",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/database",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0067",
+      "funcionalidade_original": "Tabela app_auditoria",
+      "tipo": "entidade",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/database",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0068",
+      "funcionalidade_original": "Binario PE (Machine 0x8664)",
+      "tipo": "formato",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/binario",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0069",
+      "funcionalidade_original": "Binario PE (Machine 0x8664)",
+      "tipo": "formato",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/binario",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0070",
+      "funcionalidade_original": "Interface admin.html",
+      "tipo": "tela",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/ui",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0071",
+      "funcionalidade_original": "Interface dashboard.html",
+      "tipo": "tela",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/ui",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0072",
+      "funcionalidade_original": "Interface login.html",
+      "tipo": "tela",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/ui",
+      "prova_teste_ref": "auto-spec-gate"
+    },
+    {
+      "evidence_id": "EV-0073",
+      "funcionalidade_original": "Interface survey.html",
+      "tipo": "tela",
+      "status": "extraido",
+      "destino_proprietario": "spec_blueprint/ui",
+      "prova_teste_ref": "auto-spec-gate"
+    }
+  ]
+}

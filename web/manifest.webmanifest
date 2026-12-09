@@ -1,0 +1,9 @@
+{
+  "name": "Studio Reversa",
+  "short_name": "Reversa",
+  "start_url": "/",
+  "display": "standalone",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

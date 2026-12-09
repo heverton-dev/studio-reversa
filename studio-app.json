@@ -1,0 +1,30 @@
+{
+  "schema": "studio-app/1",
+  "slug": "studio-reversa",
+  "name": "Studio Reversa",
+  "version": "2.0.0",
+  "category": "Reversa",
+  "tags": ["reversa", "spec", "forense", "arquitetura", "engenharia", "aidd"],
+  "api": {
+    "basePath": "/api/v1",
+    "health": "/api/v1/ping"
+  },
+  "scopes": [
+    { "id": "reversa:read", "description": "Consultar capacidades, trabalhos e baixar especificacoes" },
+    { "id": "reversa:write", "description": "Executar e gerenciar extracoes de engenharia reversa" }
+  ],
+  "operations": [
+    { "id": "getCapabilities", "title": "Listar Capacidades", "method": "GET", "path": "/api/v1/capabilities", "scope": "reversa:read" },
+    { "id": "listJobs", "title": "Listar Extracoes", "method": "GET", "path": "/api/v1/jobs", "scope": "reversa:read" },
+    { "id": "createJob", "title": "Iniciar Extracao", "method": "POST", "path": "/api/v1/jobs", "scope": "reversa:write" },
+    { "id": "deleteJob", "title": "Excluir Extracao", "method": "DELETE", "path": "/api/v1/jobs/{id}", "scope": "reversa:write" },
+    { "id": "pruneFailedJobs", "title": "Limpar Extracoes Falhas", "method": "POST", "path": "/api/v1/jobs/prune-failed", "scope": "reversa:write" }
+  ],
+  "schemas": {},
+  "mcp": {
+    "expose": ["getCapabilities", "listJobs", "createJob", "deleteJob", "pruneFailedJobs"]
+  },
+  "codemode": {
+    "namespace": "studioReversa"
+  }
+}

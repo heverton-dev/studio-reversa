@@ -1,0 +1,1223 @@
+{
+  "schema": "reversa.specir.v1",
+  "job_id": "rev-20261208-201117-11e9178088bb",
+  "gerado_em_utc": "2026-12-08T20:11:19Z",
+  "meta": {
+    "slug": "nps-conexao",
+    "classe_alvo": "codigo_local",
+    "stack_principal": "Go Backend + Web SSR/PWA",
+    "tier_estimado": "Tier 3 • Macro App / Enterprise",
+    "linguagens": [
+      "Docker",
+      "Go",
+      "HTML"
+    ],
+    "aderencia_studio_v8": "Legado / Propria (requer migracao ou adaptador V8)",
+    "arquivos_total": 78,
+    "total_evidencias": 73
+  },
+  "arquitetura": {
+    "topologia_detectada": "Monolito Modular por Pacotes (10 modulos)",
+    "pacotes": [
+      "admin",
+      "auth",
+      "bi",
+      "cron",
+      "database",
+      "evolution",
+      "main",
+      "phone",
+      "protheus",
+      "survey"
+    ],
+    "modulos_dominio": [
+      "admin",
+      "auth",
+      "bi",
+      "cmd",
+      "cron",
+      "database",
+      "evolution",
+      "phone",
+      "protheus",
+      "survey"
+    ],
+    "entrypoints": [
+      "cmd/seed/main.go",
+      "cmd/server/main.go"
+    ],
+    "binarios": [
+      {
+        "caminho": "nps-server.exe",
+        "formato": "PE",
+        "arquitetura": "Machine 0x8664",
+        "secoes": [
+          ".text",
+          ".rdata",
+          ".data",
+          ".pdata",
+          ".xdata",
+          ".zdebug_abbrev",
+          ".zdebug_line",
+          ".zdebug_frame",
+          ".debug_gdb_scripts",
+          ".zdebug_info",
+          ".zdebug_loclists",
+          ".zdebug_rnglists",
+          ".zdebug_addr",
+          ".idata",
+          ".reloc",
+          ".symtab"
+        ]
+      },
+      {
+        "caminho": "nps-sync.exe",
+        "formato": "PE",
+        "arquitetura": "Machine 0x8664",
+        "secoes": [
+          ".text",
+          ".rdata",
+          ".data",
+          ".pdata",
+          ".xdata",
+          ".zdebug_abbrev",
+          ".zdebug_line",
+          ".zdebug_frame",
+          ".debug_gdb_scripts",
+          ".zdebug_info",
+          ".zdebug_loclists",
+          ".zdebug_rnglists",
+          ".zdebug_addr",
+          ".idata",
+          ".reloc",
+          ".symtab"
+        ]
+      }
+    ]
+  },
+  "design_system": {
+    "tokens_css": {
+      "--bar-h": "{{.Tema.BarraAlturaPx",
+      "--blob-blur": "{{.Tema.BlobsBlurPx",
+      "--blob-opacity": "calc({{.Tema.BlobsOpacidade",
+      "--brand": "{{.Tema.CorPrimaria",
+      "--brand-deep": "{{.Tema.CorPrimariaEscura",
+      "--brand-light": "#508bbf",
+      "--brand-night": "{{.Tema.CorPrimariaEscura",
+      "--brand-wash": "color-mix(in srgb, var(--brand) 9%, #ffffff)",
+      "--card-bg": "{{.Tema.CorCard",
+      "--control-gray": "rgba(15, 23, 42, 0.08)",
+      "--danger": "#7f1d1d",
+      "--danger-bg": "#fef2f2",
+      "--danger-border": "#fecaca",
+      "--ease-out": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "--font": "\"{{.Tema.FonteFamilia",
+      "--gold": "{{.Tema.CorDestaque",
+      "--gold-deep": "#6b5314",
+      "--hairline": "rgba(15, 23, 42, 0.11)",
+      "--ink": "{{.Tema.CorTexto",
+      "--logo-h": "{{.Tema.LogoAlturaPx",
+      "--ok": "#0b534c",
+      "--ok-bg": "#f0fdfa",
+      "--ok-border": "#99f6e4",
+      "--paper-frost": "color-mix(in srgb, var(--card-bg) 96%, var(--brand))",
+      "--r-btn": "{{.Tema.RaioBotaoPx",
+      "--r-card": "{{.Tema.RaioCardPx",
+      "--r-pill": "980px",
+      "--slate": "{{.Tema.CorTextoSecundario",
+      "--star-color": "{{.Tema.CorEstrela",
+      "--steel": "{{.Tema.CorTextoSecundario",
+      "--studio-mist": "{{.Tema.CorFundo",
+      "--title-tracking": "{{.Tema.TrackingTitulos",
+      "--title-weight": "{{.Tema.PesoTitulos",
+      "--trans-dur": "0.01s",
+      "--warn": "#71320b",
+      "--warn-bg": "#fffbeb",
+      "--warn-border": "#fde68a"
+    },
+    "fontes": [],
+    "paleta_hex": [
+      "#02284A",
+      "#023A6B",
+      "#034C8C",
+      "#0A5EB0",
+      "#0B534C",
+      "#0F172A",
+      "#111B21",
+      "#115E59",
+      "#123456",
+      "#141820",
+      "#14B8A6",
+      "#1D1D1F",
+      "#1E293B",
+      "#262C38",
+      "#46494E",
+      "#4A4D52",
+      "#508BBF",
+      "#60A5FA",
+      "#6B5314",
+      "#71320B",
+      "#7F1D1D",
+      "#86EFAC",
+      "#93C5FD",
+      "#991B1B",
+      "#99F6E4",
+      "#A8873A",
+      "#C9A655",
+      "#CBD5E1",
+      "#D4D4D8",
+      "#D97706",
+      "#E4E4E7",
+      "#E5DDD5",
+      "#E6E6E8",
+      "#EAB308",
+      "#EBEDF2",
+      "#EEF4FA",
+      "#F0F0F2",
+      "#F0FDFA",
+      "#F1F1F4",
+      "#F59E0B",
+      "#F5F5F7",
+      "#F8FAFC",
+      "#FAFAFC",
+      "#FCA5A5",
+      "#FCD34D",
+      "#FDE68A",
+      "#FECACA",
+      "#FEF2F2",
+      "#FFFBEB",
+      "#FFFFFF"
+    ],
+    "breakpoints": [
+      "max-width: 1024px",
+      "max-width: 1050px",
+      "max-width: 640px",
+      "max-width: 820px",
+      "max-width: 900px",
+      "max-width: 960px",
+      "min-width: 560px"
+    ],
+    "tem_overflow_guard": true,
+    "tem_nowrap_badges": true,
+    "alertas_wcag_menor_7": null,
+    "telas_arquivos": [
+      "web/templates/admin.html",
+      "web/templates/dashboard.html",
+      "web/templates/login.html",
+      "web/templates/survey.html"
+    ]
+  },
+  "dados": {
+    "motores_banco": [
+      "SQLite"
+    ],
+    "tabelas": [
+      {
+        "nome": "app_config",
+        "colunas": [
+          "chave",
+          "valor",
+          "atualizado_em"
+        ],
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "nome": "app_usuarios",
+        "colunas": [
+          "id",
+          "email",
+          "senha_hash",
+          "nome",
+          "cargo",
+          "criado_em"
+        ],
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "nome": "survey_perguntas",
+        "colunas": [
+          "id",
+          "codigo",
+          "titulo",
+          "tipo",
+          "obrigatorio",
+          "ordem",
+          "tipo_cliente_alvo",
+          "opcoes_json",
+          "ativo"
+        ],
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "nome": "nps_disparos",
+        "colunas": [
+          "id",
+          "token",
+          "pedido_venda",
+          "nota_fiscal",
+          "cliente_id",
+          "cliente_nome",
+          "vendedor_id",
+          "vendedor_nome",
+          "tipo_cliente",
+          "ddd",
+          "celular",
+          "whatsapp_formatado"
+        ],
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "nome": "nps_respostas",
+        "colunas": [
+          "id",
+          "disparo_id",
+          "cliente_id",
+          "cliente_nome",
+          "vendedor_nome",
+          "tipo_cliente",
+          "nps_score",
+          "categoria",
+          "csat_score",
+          "respostas_perguntas_json",
+          "comentario",
+          "respondido_em"
+        ],
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "nome": "nps_tratativas_cs",
+        "colunas": [
+          "id",
+          "resposta_id",
+          "status",
+          "pilar_causa_raiz",
+          "notas_internas",
+          "responsavel_id",
+          "responsavel_nome",
+          "sla_status",
+          "resolvido_em",
+          "criado_em",
+          "atualizado_em"
+        ],
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "nome": "app_logs",
+        "colunas": [
+          "id",
+          "nivel",
+          "origem",
+          "mensagem",
+          "criado_em"
+        ],
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "nome": "blacklist_optout",
+        "colunas": [
+          "telefone",
+          "motivo",
+          "criado_em"
+        ],
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "nome": "app_auditoria",
+        "colunas": [
+          "id",
+          "usuario_email",
+          "acao",
+          "detalhe",
+          "criado_em"
+        ],
+        "origem_ref": "internal/database/sqlite.go"
+      }
+    ],
+    "indices": [
+      "idx_disparos_token",
+      "idx_disparos_status",
+      "idx_disparos_cliente",
+      "idx_respostas_nps",
+      "idx_tratativas_status"
+    ],
+    "structs_go": [
+      "admin.E2ERequest",
+      "admin.HandlerAdmin",
+      "admin.LogItem",
+      "admin.PaginatedResponse",
+      "admin.PerguntaAdmin",
+      "admin.SD2PreviewItem",
+      "admin.ViewAdminData",
+      "admin.itemOrd",
+      "auth.SessionData",
+      "auth.SessionManager",
+      "auth.Usuario",
+      "bi.CausaRaizPilar",
+      "bi.ConsultorMetrica",
+      "bi.DetratorItem",
+      "bi.EngineBI",
+      "bi.EvolucaoPonto",
+      "bi.FeedbackDetalhe",
+      "bi.FeedbackItem",
+      "bi.FiltrosDashboard",
+      "bi.HandlerBI",
+      "bi.HeatmapBloco",
+      "bi.MetricasGerais",
+      "bi.PerguntaRespostaDetalhe",
+      "bi.ViewDashboardData",
+      "cron.HealthCheckResult",
+      "cron.LogItem",
+      "cron.OperationalHandler",
+      "cron.Scheduler",
+      "database.AuditoriaItem",
+      "database.BlacklistItem",
+      "database.Disparo",
+      "database.Repository",
+      "evolution.Client",
+      "evolution.RequestSendText",
+      "evolution.ResumoDiario",
+      "evolution.Sender",
+      "evolution.SenderConfig",
+      "evolution.WebhookHandler",
+      "evolution.evoWebhookPayload",
+      "phone.ResultadoSanitizacao",
+      "protheus.CLICliente",
+      "protheus.CLIResponse",
+      "protheus.Client",
+      "protheus.DiagnosticoProtheus",
+      "protheus.DisparoCarga",
+      "protheus.EtapaDiagnostico",
+      "protheus.ResumoCarga",
+      "protheus.SD2Item",
+      "protheus.SD2Response",
+      "protheus.VNDResponse",
+      "protheus.VNDVendedor",
+      "survey.Engine",
+      "survey.Handler",
+      "survey.Pergunta",
+      "survey.RespostaItem",
+      "survey.RespostaSubmissao",
+      "survey.SurveyTheme",
+      "survey.ViewSurveyData"
+    ]
+  },
+  "rotas_api": [
+    {
+      "metodo": "ANY",
+      "caminho": "/login",
+      "handler": "biHandler.ServeHTTPLogin",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/logout",
+      "handler": "biHandler.ServeHTTPLogout",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/dashboard",
+      "handler": "biHandler.ServeHTTPDashboard",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/tratativa",
+      "handler": "biHandler.ServeHTTPTratativaCS",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/export/csv",
+      "handler": "biHandler.ServeHTTPExportCSV",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/metricas",
+      "handler": "biHandler.ServeHTTPAPIMetricas",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/feedbacks",
+      "handler": "biHandler.ServeHTTPFeedbacksAPI",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/feedbacks/",
+      "handler": "biHandler.ServeHTTPFeedbackDetalheAPI",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/p/",
+      "handler": "surveyHandler.ServeHTTPPublicForm",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/evento/",
+      "handler": "surveyHandler.ServeHTTPEventoPublico",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/public/feedback",
+      "handler": "surveyHandler.ServeHTTPPublicFeedback",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/public/consentimento",
+      "handler": "surveyHandler.ServeHTTPPublicConsentimento",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/webhook/evolution",
+      "handler": "webhookHandler.ServeHTTP",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/admin",
+      "handler": "adminHandler.ServeHTTPAdmin",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/overview",
+      "handler": "adminHandler.HandleOverview",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/andon",
+      "handler": "adminHandler.HandleAndon",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/sandbox",
+      "handler": "adminHandler.HandleSandbox",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/health",
+      "handler": "adminHandler.HandleHealth",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/crons",
+      "handler": "adminHandler.HandleCrons",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/whatsapp/template",
+      "handler": "adminHandler.HandleWhatsAppConfig",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/whatsapp/teste",
+      "handler": "adminHandler.HandleWhatsAppTeste",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/protheus/testar",
+      "handler": "adminHandler.HandleTestarProtheus",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/protheus/carga",
+      "handler": "adminHandler.HandleCargaProtheus",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/protheus/config",
+      "handler": "adminHandler.HandleProtheusConfig",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/perguntas",
+      "handler": "adminHandler.HandlePerguntas",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/perguntas/toggle",
+      "handler": "adminHandler.HandlePerguntaToggle",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/perguntas/reordenar",
+      "handler": "adminHandler.HandlePerguntaReordenar",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/fila",
+      "handler": "adminHandler.HandleFila",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/fila/reenviar",
+      "handler": "adminHandler.HandleReenfileirar",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/blacklist",
+      "handler": "adminHandler.HandleBlacklist",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/usuarios",
+      "handler": "adminHandler.HandleUsuarios",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/auditoria",
+      "handler": "adminHandler.HandleAuditoria",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/logs/filtrados",
+      "handler": "adminHandler.HandleLogsFiltrados",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/logs/limpar",
+      "handler": "adminHandler.HandleLimparLogs",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/survey/tema",
+      "handler": "adminHandler.HandleSurveyTema",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/metas",
+      "handler": "adminHandler.HandleMetas",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/e2e/executar",
+      "handler": "adminHandler.HandleE2EExecutar",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/e2e/link-teste",
+      "handler": "adminHandler.HandleE2ELinkTeste",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/e2e/promover",
+      "handler": "adminHandler.HandleE2EPromover",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/evento/qrcode",
+      "handler": "adminHandler.HandleEventoQRCode",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/backup/sqlite",
+      "handler": "adminHandler.HandleBackupSQLite",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/demo/limpar",
+      "handler": "adminHandler.HandleLimparDemo",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/survey/perguntas",
+      "handler": "surveyHandler.ServeHTTPSurveyBuilderAPI",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/operacao/carga",
+      "handler": "opHandler.HandleTriggerCarga",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/operacao/disparo",
+      "handler": "opHandler.HandleTriggerDisparo",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/logs",
+      "handler": "opHandler.HandleGetLogs",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/api/admin/config",
+      "handler": "opHandler.HandleConfig",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/static/",
+      "handler": "http.StripPrefix",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/favicon.png",
+      "handler": "servirFavicon",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/favicon.svg",
+      "handler": "servirFavicon",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/favicon.ico",
+      "handler": "servirFavicon",
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "metodo": "ANY",
+      "caminho": "/",
+      "handler": "func",
+      "origem_ref": "cmd/server/main.go"
+    }
+  ],
+  "dominios": {
+    "binario": [
+      {
+        "evidence_id": "EV-0068",
+        "tipo": "formato",
+        "nome": "Binario PE (Machine 0x8664)",
+        "origem_ref": "nps-server.exe"
+      },
+      {
+        "evidence_id": "EV-0069",
+        "tipo": "formato",
+        "nome": "Binario PE (Machine 0x8664)",
+        "origem_ref": "nps-sync.exe"
+      }
+    ],
+    "cmd": [
+      {
+        "evidence_id": "EV-0002",
+        "tipo": "rota",
+        "nome": "ANY /login",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0003",
+        "tipo": "rota",
+        "nome": "ANY /logout",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0004",
+        "tipo": "rota",
+        "nome": "ANY /dashboard",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0005",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/tratativa",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0006",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/export/csv",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0007",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/metricas",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0008",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/feedbacks",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0009",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/feedbacks/",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0010",
+        "tipo": "rota",
+        "nome": "ANY /p/",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0011",
+        "tipo": "rota",
+        "nome": "ANY /evento/",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0012",
+        "tipo": "rota",
+        "nome": "ANY /api/public/feedback",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0013",
+        "tipo": "rota",
+        "nome": "ANY /api/public/consentimento",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0014",
+        "tipo": "rota",
+        "nome": "ANY /api/webhook/evolution",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0015",
+        "tipo": "rota",
+        "nome": "ANY /admin",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0016",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/overview",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0017",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/andon",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0018",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/sandbox",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0019",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/health",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0020",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/crons",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0021",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/whatsapp/template",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0022",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/whatsapp/teste",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0023",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/protheus/testar",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0024",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/protheus/carga",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0025",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/protheus/config",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0026",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/perguntas",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0027",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/perguntas/toggle",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0028",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/perguntas/reordenar",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0029",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/fila",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0030",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/fila/reenviar",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0031",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/blacklist",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0032",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/usuarios",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0033",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/auditoria",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0034",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/logs/filtrados",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0035",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/logs/limpar",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0036",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/survey/tema",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0037",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/metas",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0038",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/e2e/executar",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0039",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/e2e/link-teste",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0040",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/e2e/promover",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0041",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/evento/qrcode",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0042",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/backup/sqlite",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0043",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/demo/limpar",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0044",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/survey/perguntas",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0045",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/operacao/carga",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0046",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/operacao/disparo",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0047",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/logs",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0048",
+        "tipo": "rota",
+        "nome": "ANY /api/admin/config",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0049",
+        "tipo": "rota",
+        "nome": "ANY /static/",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0050",
+        "tipo": "rota",
+        "nome": "ANY /favicon.png",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0051",
+        "tipo": "rota",
+        "nome": "ANY /favicon.svg",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0052",
+        "tipo": "rota",
+        "nome": "ANY /favicon.ico",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0053",
+        "tipo": "rota",
+        "nome": "ANY /",
+        "origem_ref": "cmd/server/main.go"
+      }
+    ],
+    "database": [
+      {
+        "evidence_id": "EV-0059",
+        "tipo": "entidade",
+        "nome": "Tabela app_config",
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "evidence_id": "EV-0060",
+        "tipo": "entidade",
+        "nome": "Tabela app_usuarios",
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "evidence_id": "EV-0061",
+        "tipo": "entidade",
+        "nome": "Tabela survey_perguntas",
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "evidence_id": "EV-0062",
+        "tipo": "entidade",
+        "nome": "Tabela nps_disparos",
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "evidence_id": "EV-0063",
+        "tipo": "entidade",
+        "nome": "Tabela nps_respostas",
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "evidence_id": "EV-0064",
+        "tipo": "entidade",
+        "nome": "Tabela nps_tratativas_cs",
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "evidence_id": "EV-0065",
+        "tipo": "entidade",
+        "nome": "Tabela app_logs",
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "evidence_id": "EV-0066",
+        "tipo": "entidade",
+        "nome": "Tabela blacklist_optout",
+        "origem_ref": "internal/database/sqlite.go"
+      },
+      {
+        "evidence_id": "EV-0067",
+        "tipo": "entidade",
+        "nome": "Tabela app_auditoria",
+        "origem_ref": "internal/database/sqlite.go"
+      }
+    ],
+    "infra": [
+      {
+        "evidence_id": "EV-0001",
+        "tipo": "infra",
+        "nome": "Dockerfile containerizacao",
+        "origem_ref": "Dockerfile"
+      },
+      {
+        "evidence_id": "EV-0055",
+        "tipo": "infra",
+        "nome": "Docker Compose",
+        "origem_ref": "docker-compose.yml"
+      }
+    ],
+    "integracoes": [
+      {
+        "evidence_id": "EV-0054",
+        "tipo": "integracao",
+        "nome": "Integracao externa evoapi.vpsconexao.org",
+        "origem_ref": "cmd/server/main.go"
+      },
+      {
+        "evidence_id": "EV-0056",
+        "tipo": "integracao",
+        "nome": "Integracao externa nps.vpsconexao.org",
+        "origem_ref": "docker-compose.yml"
+      },
+      {
+        "evidence_id": "EV-0057",
+        "tipo": "integracao",
+        "nome": "Integracao externa legoloop.dev",
+        "origem_ref": "docs/dags/2026-11-12_DAG_NPS_SYNC.json"
+      },
+      {
+        "evidence_id": "EV-0058",
+        "tipo": "integracao",
+        "nome": "Integracao externa g.page",
+        "origem_ref": "internal/admin/e2e_test.go"
+      }
+    ],
+    "ui": [
+      {
+        "evidence_id": "EV-0070",
+        "tipo": "tela",
+        "nome": "Interface admin.html",
+        "origem_ref": "web/templates/admin.html"
+      },
+      {
+        "evidence_id": "EV-0071",
+        "tipo": "tela",
+        "nome": "Interface dashboard.html",
+        "origem_ref": "web/templates/dashboard.html"
+      },
+      {
+        "evidence_id": "EV-0072",
+        "tipo": "tela",
+        "nome": "Interface login.html",
+        "origem_ref": "web/templates/login.html"
+      },
+      {
+        "evidence_id": "EV-0073",
+        "tipo": "tela",
+        "nome": "Interface survey.html",
+        "origem_ref": "web/templates/survey.html"
+      }
+    ]
+  },
+  "integracoes": [
+    {
+      "evidence_id": "EV-0054",
+      "nome": "evoapi.vpsconexao.org",
+      "vendor_lock": false,
+      "origem_ref": "cmd/server/main.go"
+    },
+    {
+      "evidence_id": "EV-0056",
+      "nome": "nps.vpsconexao.org",
+      "vendor_lock": false,
+      "origem_ref": "docker-compose.yml"
+    },
+    {
+      "evidence_id": "EV-0057",
+      "nome": "legoloop.dev",
+      "vendor_lock": false,
+      "origem_ref": "docs/dags/2026-11-12_DAG_NPS_SYNC.json"
+    },
+    {
+      "evidence_id": "EV-0058",
+      "nome": "g.page",
+      "vendor_lock": false,
+      "origem_ref": "internal/admin/e2e_test.go"
+    }
+  ],
+  "infra": {
+    "tem_dockerfile": true,
+    "tem_docker_stack": false,
+    "tem_compose": true,
+    "env_vars": [
+      "BASE_PUBLIC_URL",
+      "DB_PATH",
+      "DRY_RUN",
+      "PORT",
+      "PROTHEUS_PASSWORD",
+      "PROTHEUS_TENANT",
+      "PROTHEUS_TENANT_MATRIZ",
+      "PROTHEUS_URL",
+      "PROTHEUS_USER"
+    ],
+    "portas": [
+      "8090"
+    ]
+  },
+  "anticorpos": [
+    {
+      "codigo": "AC-MODAL-001",
+      "severidade": "aviso",
+      "descricao": "Dialogo nativo bloqueante em template embutido Go",
+      "origem_ref": "internal/survey/theme_test.go"
+    }
+  ]
+}

@@ -123,3 +123,73 @@ func TestWebQualityGatesV8(t *testing.T) {
 		}
 	}
 }
+
+func TestVersionSyncUniversal(t *testing.T) {
+	vRaw, err := os.ReadFile("VERSION")
+	if err != nil {
+		t.Fatalf("ler VERSION: %v", err)
+	}
+	ver := strings.TrimSpace(string(vRaw))
+	if ver == "" {
+		t.Fatal("VERSION vazia")
+	}
+
+	mRaw, err := os.ReadFile("studio-app.json")
+	if err != nil {
+		t.Fatalf("ler studio-app.json: %v", err)
+	}
+	var m strictManifest
+	if err := json.Unmarshal(mRaw, &m); err != nil {
+		t.Fatalf("parse studio-app.json: %v", err)
+	}
+	if m.Version != ver {
+		t.Errorf("versao divergente em studio-app.json: %q != VERSION %q", m.Version, ver)
+	}
+
+	swRaw, err := os.ReadFile(filepath.Join("web", "sw.js"))
+	if err != nil {
+		t.Fatalf("ler web/sw.js: %v", err)
+	}
+	if !strings.Contains(string(swRaw), "studio-reversa-v"+ver) {
+		t.Errorf("CACHE_NAME em web/sw.js nao contem studio-reversa-v%s", ver)
+	}
+
+	wrRaw, err := os.ReadFile(filepath.Join("cmd", "server", "winres", "winres.json"))
+	if err != nil {
+		t.Fatalf("ler winres.json: %v", err)
+	}
+	if !strings.Contains(string(wrRaw), `"`+ver+`.0"`) {
+		t.Errorf("winres.json sem versao %s.0", ver)
+	}
+}
+
+func TestPWAAssetsComplete(t *testing.T) {
+	reqs := []string{
+		"web/manifest.webmanifest",
+		"web/sw.js",
+		"web/icon-192.png",
+		"web/icon-512.png",
+		"web/apple-touch-icon.png",
+		"web/favicon.svg",
+		"web/icon.svg",
+	}
+	for _, p := range reqs {
+		st, err := os.Stat(p)
+		if err != nil || st.Size() == 0 {
+			t.Errorf("asset PWA obrigatorio ausente ou vazio: %s", p)
+		}
+	}
+}
+
+func TestSpecCopyPresent(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("docs", "spec_suite_studio_apps_v8.md"))
+	if err != nil {
+		t.Fatalf("copia obrigatoria docs/spec_suite_studio_apps_v8.md ausente: %v", err)
+	}
+	s := string(raw)
+	for _, ac := range []string{"AC-PKG-UNIVERSAL-001", "AC-VERSION-SYNC-001", "AC-SPEC-COPY-001"} {
+		if !strings.Contains(s, ac) {
+			t.Errorf("copia da spec V8 desatualizada (falta %s)", ac)
+		}
+	}
+}

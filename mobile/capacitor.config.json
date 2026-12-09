@@ -1,0 +1,17 @@
+{
+  "appId": "org.hevertonperes.studioreversa",
+  "appName": "Studio Reversa",
+  "version": "4.1.0",
+  "webDir": "../web",
+  "server": {
+    "url": "https://studio-reversa.hevertonperes.org",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "ios": {
+    "contentInset": "automatic"
+  }
+}

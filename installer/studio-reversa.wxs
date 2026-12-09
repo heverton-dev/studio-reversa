@@ -2,12 +2,13 @@
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package Name="Studio Reversa"
            Manufacturer="Heverton Eduardo Peres"
-           Version="4.0.$(var.Patch)"
+           Version="$(var.AppVersion)"
            UpgradeCode="B4F9E21A-7C3D-4A88-9F1E-5D6B2A1C8E40"
            Scope="perUser"
            Language="1033"
            Codepage="1252">
-    <MajorUpgrade DowngradeErrorMessage="Uma versao mais recente do Studio Reversa ja esta instalada." />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="Uma versao mais recente do Studio Reversa ja esta instalada." />
     <MediaTemplate EmbedCab="yes" />
 
     <Icon Id="StudioReversaIcon" SourceFile="assets\installer\studio-reversa.ico" />

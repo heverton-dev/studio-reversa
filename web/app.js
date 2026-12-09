@@ -17,6 +17,9 @@ let jobInspecionadoAtual = null;
 let resizeRafId = null;
 
 document.addEventListener('DOMContentLoaded', async () => {
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  }
   const temaSalvo = localStorage.getItem('studio_reversa_theme');
   if (temaSalvo === 'dark') {
     document.documentElement.setAttribute('data-theme', 'dark');

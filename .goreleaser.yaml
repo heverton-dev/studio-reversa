@@ -1,0 +1,78 @@
+version: 2
+
+project_name: studio-reversa
+
+before:
+  hooks:
+    - python3 scripts/sync_version.py || python scripts/sync_version.py
+    - go test -count=1 ./...
+    - go test -tags=gate -count=1 ./...
+
+builds:
+  - id: windows
+    main: ./cmd/server
+    binary: studio-reversa
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - windows
+    goarch:
+      - amd64
+    flags:
+      - -trimpath
+    ldflags:
+      - -H=windowsgui -s -w -X main.version={{ .Version }}
+
+  - id: unix
+    main: ./cmd/server
+    binary: studio-reversa
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w -X main.version={{ .Version }}
+
+universal_binaries:
+  - id: macos-universal
+    ids:
+      - unix
+    replace: true
+    name_template: studio-reversa
+
+archives:
+  - id: default
+    formats:
+      - zip
+    format_overrides:
+      - goos: linux
+        formats:
+          - tar.gz
+    name_template: "{{ .ProjectName }}-{{ .Version }}-{{ .Os }}-{{ .Arch }}"
+    files:
+      - .env.example
+      - studio-app.json
+      - docs/spec_suite_studio_apps_v8.md
+      - VERSION
+
+nfpms:
+  - id: linux-packages
+    package_name: studio-reversa
+    vendor: Heverton Eduardo Peres
+    homepage: https://studio-reversa.hevertonperes.org
+    maintainer: Heverton Eduardo Peres
+    description: Extrator Universal de Spec Suite e Blueprint Forense
+    license: MIT
+    formats:
+      - deb
+      - rpm
+    bindir: /usr/local/bin
+
+checksum:
+  name_template: checksums.txt

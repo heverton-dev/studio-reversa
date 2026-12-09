@@ -1,9 +1,15 @@
 {
   "name": "Studio Reversa",
   "short_name": "Reversa",
+  "description": "Extrator Universal de Spec Suite e Blueprint Forense",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "theme_color": "#0B534C",
+  "background_color": "#F8F9FA",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

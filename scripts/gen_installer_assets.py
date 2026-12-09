@@ -5,6 +5,9 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "installer"
+WEB = ROOT / "web"
+APP_VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip() if (ROOT / "VERSION").exists() else "4.1.0"
+SHORT_VER = ".".join(APP_VERSION.split(".")[:2])
 
 BRAND = (11, 83, 76)       # #0B534C
 BRAND_DARK = (7, 47, 43)   # #072F2B
@@ -52,6 +55,17 @@ def draw_squircle_mark(size: int, bg_rgba, fg_rgba) -> Image.Image:
         d.ellipse([p[0] - jr, p[1] - jr, p[0] + jr, p[1] + jr], fill=fg_rgba)
 
     return img.resize((size, size), Image.Resampling.LANCZOS)
+
+
+def make_pwa_icons():
+    WEB.mkdir(parents=True, exist_ok=True)
+    for filename, px in (
+        ("icon-192.png", 192),
+        ("icon-512.png", 512),
+        ("apple-touch-icon.png", 180),
+    ):
+        img = draw_squircle_mark(px, BRAND + (255,), WHITE + (255,))
+        img.save(WEB / filename, format="PNG")
 
 
 def make_ico():
@@ -118,7 +132,7 @@ def make_dialog():
     d.text((22, 129), "Reversa", fill=MINT, font=f_bold)
     d.line([(22, 158), (138, 158)], fill=(45, 130, 120), width=1)
     d.text((22, 170), "Spec Suite Engine", fill=MINT, font=f_small)
-    d.text((22, 186), "v4.0 Desktop", fill=(203, 213, 225), font=f_reg)
+    d.text((22, 186), f"v{APP_VERSION} Desktop", fill=(203, 213, 225), font=f_reg)
     d.text((22, 272), "Licenca MIT", fill=(203, 213, 225), font=f_small)
     d.text((22, 286), "2026 Heverton E. Peres", fill=(148, 163, 184), font=f_small)
 
@@ -129,7 +143,7 @@ def make_license_rtf():
     rtf = (
         r"{\rtf1\ansi\deff0"
         r"{\fonttbl{\f0 Segoe UI;}}"
-        r"\fs20\b Studio Reversa v4.0 - Licenca MIT\b0\par\par"
+        rf"\fs20\b Studio Reversa v{APP_VERSION} - Licenca MIT\b0\par\par"
         r"Copyright (c) 2026 Heverton Eduardo Peres\par\par"
         r"O uso, copia, modificacao e distribuicao deste software sao permitidos sob os termos da Licenca MIT, mantendo-se este aviso de direitos autorais e isencao de garantias nos arquivos distribuidos.\par\par"
         r"O software e fornecido no estado em que se encontra, sem garantias expressas ou implicitas de adequacao a qualquer finalidade especifica.\par"
@@ -141,6 +155,7 @@ def make_license_rtf():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     make_ico()
+    make_pwa_icons()
     make_banner()
     make_dialog()
     make_license_rtf()

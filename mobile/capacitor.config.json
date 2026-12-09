@@ -1,7 +1,7 @@
 {
   "appId": "org.hevertonperes.studioreversa",
   "appName": "Studio Reversa",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "webDir": "../web",
   "server": {
     "url": "https://studio-reversa.hevertonperes.org",

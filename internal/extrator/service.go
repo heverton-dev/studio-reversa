@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	"studio-reversa/internal/platform/auth"
 	"studio-reversa/internal/platform/capabilities"
 	"studio-reversa/internal/platform/config"
 	"studio-reversa/internal/platform/errs"
@@ -61,9 +62,22 @@ func (s *Service) StartJob(ctx context.Context, p PedidoReversa, uploadPath stri
 		return Job{}, err
 	}
 
+	ownerID := "local"
+	ownerEmail := "local@desktop"
+	if actor, ok := auth.ActorFromContext(ctx); ok && actor.UserID != "" {
+		ownerID = actor.UserID
+		if actor.Email != "" {
+			ownerEmail = actor.Email
+		} else if actor.Username != "" {
+			ownerEmail = actor.Username
+		}
+	}
+
 	now := nowUTC()
 	job := Job{
 		ID:              p.JobID,
+		OwnerID:         ownerID,
+		OwnerEmail:      ownerEmail,
 		Slug:            p.SlugAlvo,
 		TipoOrigem:      p.TipoOrigem,
 		Referencia:      p.Referencia,
@@ -113,9 +127,22 @@ func (s *Service) ExecutarDireto(ctx context.Context, p PedidoReversa, outDir st
 	if err := ValidarPedido(p); err != nil {
 		return Job{}, BundleResult{}, err
 	}
+	ownerID := "local"
+	ownerEmail := "local@desktop"
+	if actor, ok := auth.ActorFromContext(ctx); ok && actor.UserID != "" {
+		ownerID = actor.UserID
+		if actor.Email != "" {
+			ownerEmail = actor.Email
+		} else if actor.Username != "" {
+			ownerEmail = actor.Username
+		}
+	}
+
 	now := nowUTC()
 	job := Job{
 		ID:              p.JobID,
+		OwnerID:         ownerID,
+		OwnerEmail:      ownerEmail,
 		Slug:            p.SlugAlvo,
 		TipoOrigem:      p.TipoOrigem,
 		Referencia:      p.Referencia,
@@ -288,12 +315,59 @@ func (s *Service) publish(jobID string, st JobStatus, etapa, msg string, pct int
 	s.subMu.Unlock()
 }
 
+func canAccessJob(actor auth.Actor, j Job) bool {
+	if actor.IsSuperAdmin() {
+		return true
+	}
+	return actor.UserID != "" && j.OwnerID == actor.UserID
+}
+
+func localActorFallback() auth.Actor {
+	return auth.Actor{UserID: "local", Username: "local", Email: "local@desktop", Role: auth.RoleSuperAdmin, LocalMode: true}
+}
+
 // ListJobs, GetJob, DeleteJob e DeleteFailedJobs delegam para o repositorio isolado.
-func (s *Service) ListJobs() ([]Job, error)      { return s.repo.ListJobs() }
+func (s *Service) ListJobs() ([]Job, error) { return s.repo.ListJobs() }
+
+// ListJobsForActor filtra jobs respeitando isolamento multi-tenant (superadmin ve todos).
+func (s *Service) ListJobsForActor(actor auth.Actor) ([]Job, error) {
+	all, err := s.repo.ListJobs()
+	if err != nil {
+		return nil, err
+	}
+	if actor.IsSuperAdmin() {
+		return all, nil
+	}
+	out := make([]Job, 0, len(all))
+	for _, j := range all {
+		if canAccessJob(actor, j) {
+			out = append(out, j)
+		}
+	}
+	return out, nil
+}
+
 func (s *Service) GetJob(id string) (Job, error) { return s.repo.GetJob(id) }
 
+// GetJobForActor recupera um job verificando posse ou privilegio de superadmin (Anti-IDOR).
+func (s *Service) GetJobForActor(actor auth.Actor, id string) (Job, error) {
+	j, err := s.repo.GetJob(id)
+	if err != nil {
+		return Job{}, err
+	}
+	if !canAccessJob(actor, j) {
+		return Job{}, fmt.Errorf("job %s: %w", id, errs.ErrNotFound)
+	}
+	return j, nil
+}
+
 func (s *Service) DeleteJob(id string) error {
-	if err := s.repo.DeleteJob(id); err != nil {
+	return s.DeleteJobForActor(localActorFallback(), id)
+}
+
+// DeleteJobForActor exclui um job somente se pertencer ao ator ou for superadmin.
+func (s *Service) DeleteJobForActor(actor auth.Actor, id string) error {
+	if err := s.repo.DeleteJobForOwner(id, actor.UserID, actor.IsSuperAdmin()); err != nil {
 		return err
 	}
 	s.histMu.Lock()
@@ -303,7 +377,12 @@ func (s *Service) DeleteJob(id string) error {
 }
 
 func (s *Service) DeleteFailedJobs() (int, error) {
-	removidos, err := s.repo.DeleteFailedJobs()
+	return s.DeleteFailedJobsForActor(localActorFallback())
+}
+
+// DeleteFailedJobsForActor exclui jobs falhos pertencentes ao ator ou todos para superadmin.
+func (s *Service) DeleteFailedJobsForActor(actor auth.Actor) (int, error) {
+	removidos, err := s.repo.DeleteFailedJobsForOwner(actor.UserID, actor.IsSuperAdmin())
 	if err != nil {
 		return 0, err
 	}
@@ -317,7 +396,12 @@ func (s *Service) DeleteFailedJobs() (int, error) {
 
 // ArtifactPaths devolve caminhos reais de download de um job concluido.
 func (s *Service) ArtifactPaths(jobID string) (Job, BundleResult, error) {
-	j, err := s.repo.GetJob(jobID)
+	return s.ArtifactPathsForActor(localActorFallback(), jobID)
+}
+
+// ArtifactPathsForActor devolve caminhos de artefato verificando posse ou superadmin.
+func (s *Service) ArtifactPathsForActor(actor auth.Actor, jobID string) (Job, BundleResult, error) {
+	j, err := s.GetJobForActor(actor, jobID)
 	if err != nil {
 		return Job{}, BundleResult{}, err
 	}
@@ -345,7 +429,12 @@ func (s *Service) ArtifactPaths(jobID string) (Job, BundleResult, error) {
 
 // LoadSpecIR carrega o arquivo SPEC_IR.v1.json de um job persistido.
 func (s *Service) LoadSpecIR(jobID string) (SpecIR, error) {
-	if _, err := s.repo.GetJob(jobID); err != nil {
+	return s.LoadSpecIRForActor(localActorFallback(), jobID)
+}
+
+// LoadSpecIRForActor carrega SPEC_IR.v1.json verificando posse ou superadmin.
+func (s *Service) LoadSpecIRForActor(actor auth.Actor, jobID string) (SpecIR, error) {
+	if _, err := s.GetJobForActor(actor, jobID); err != nil {
 		return SpecIR{}, err
 	}
 	dir, err := s.repo.JobOutputDir(jobID)
@@ -365,7 +454,12 @@ func (s *Service) LoadSpecIR(jobID string) (SpecIR, error) {
 
 // RenderMiniSiteLive renderiza o Mini-Site a partir do SPEC_IR.v1.json persistido garantindo template atualizado para jobs antigos.
 func (s *Service) RenderMiniSiteLive(jobID string) (string, error) {
-	ir, err := s.LoadSpecIR(jobID)
+	return s.RenderMiniSiteLiveForActor(localActorFallback(), jobID)
+}
+
+// RenderMiniSiteLiveForActor renderiza o Mini-Site verificando posse ou superadmin.
+func (s *Service) RenderMiniSiteLiveForActor(actor auth.Actor, jobID string) (string, error) {
+	ir, err := s.LoadSpecIRForActor(actor, jobID)
 	if err != nil {
 		return "", err
 	}
@@ -380,14 +474,19 @@ func (s *Service) RenderMiniSiteLive(jobID string) (string, error) {
 
 // GenerateEnterprisePDF gera o Dossie Executivo e Tecnico Enterprise em PDF real via Chromium Headless.
 func (s *Service) GenerateEnterprisePDF(ctx context.Context, jobID string) (string, []byte, error) {
-	j, err := s.repo.GetJob(jobID)
+	return s.GenerateEnterprisePDFForActor(ctx, localActorFallback(), jobID)
+}
+
+// GenerateEnterprisePDFForActor gera o Dossie PDF verificando posse ou superadmin.
+func (s *Service) GenerateEnterprisePDFForActor(ctx context.Context, actor auth.Actor, jobID string) (string, []byte, error) {
+	j, err := s.GetJobForActor(actor, jobID)
 	if err != nil {
 		return "", nil, err
 	}
 	if j.Status != StatusCompleted {
 		return "", nil, fmt.Errorf("extracao ainda nao concluida: %w", errs.ErrPreconditionFailed)
 	}
-	ir, err := s.LoadSpecIR(jobID)
+	ir, err := s.LoadSpecIRForActor(actor, jobID)
 	if err != nil {
 		return "", nil, err
 	}
@@ -408,11 +507,16 @@ func (s *Service) GenerateEnterprisePDF(ctx context.Context, jobID string) (stri
 
 // CheckParity executa a fase Check (Study -> Build -> Check) comparando alvo e reconstrucao.
 func (s *Service) CheckParity(alvoJobID, rebuiltJobID string) (RelatorioParidade, error) {
-	alvoIR, err := s.LoadSpecIR(alvoJobID)
+	return s.CheckParityForActor(localActorFallback(), alvoJobID, rebuiltJobID)
+}
+
+// CheckParityForActor compara dois SpecIR garantindo acesso autorizado em ambos.
+func (s *Service) CheckParityForActor(actor auth.Actor, alvoJobID, rebuiltJobID string) (RelatorioParidade, error) {
+	alvoIR, err := s.LoadSpecIRForActor(actor, alvoJobID)
 	if err != nil {
 		return RelatorioParidade{}, fmt.Errorf("alvo: %w", err)
 	}
-	recIR, err := s.LoadSpecIR(rebuiltJobID)
+	recIR, err := s.LoadSpecIRForActor(actor, rebuiltJobID)
 	if err != nil {
 		return RelatorioParidade{}, fmt.Errorf("reconstruido: %w", err)
 	}

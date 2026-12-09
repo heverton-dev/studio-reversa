@@ -120,6 +120,11 @@ func (r *Repository) SaveUpload(jobID, origName string, src io.Reader, maxBytes 
 
 // DeleteJob exclui um registro finalizado ou falho e remove seus artefatos do disco.
 func (r *Repository) DeleteJob(id string) error {
+	return r.DeleteJobForOwner(id, "", true)
+}
+
+// DeleteJobForOwner exclui um job respeitando isolamento multi-tenant.
+func (r *Repository) DeleteJobForOwner(id, ownerID string, isSuperAdmin bool) error {
 	cleanID := safeDomainSlug(id)
 	if cleanID == "" {
 		return fmt.Errorf("job_id invalido: %w", errs.ErrValidation)
@@ -135,6 +140,9 @@ func (r *Repository) DeleteJob(id string) error {
 	if !ok {
 		return fmt.Errorf("job %s: %w", id, errs.ErrNotFound)
 	}
+	if !isSuperAdmin && (ownerID == "" || j.OwnerID != ownerID) {
+		return fmt.Errorf("job %s: %w", id, errs.ErrNotFound)
+	}
 	if j.Status != StatusCompleted && j.Status != StatusFailed {
 		return fmt.Errorf("nao e possivel excluir job em andamento (%s): %w", j.Status, errs.ErrConflict)
 	}
@@ -148,6 +156,11 @@ func (r *Repository) DeleteJob(id string) error {
 
 // DeleteFailedJobs remove todos os jobs com status failed e seus artefatos.
 func (r *Repository) DeleteFailedJobs() ([]string, error) {
+	return r.DeleteFailedJobsForOwner("", true)
+}
+
+// DeleteFailedJobsForOwner remove jobs falhos apenas do proprietario ou todos se superadmin.
+func (r *Repository) DeleteFailedJobsForOwner(ownerID string, isSuperAdmin bool) ([]string, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
@@ -157,10 +170,14 @@ func (r *Repository) DeleteFailedJobs() ([]string, error) {
 	}
 	var removidos []string
 	for id, j := range jobs {
-		if j.Status == StatusFailed {
-			delete(jobs, id)
-			removidos = append(removidos, id)
+		if j.Status != StatusFailed {
+			continue
 		}
+		if !isSuperAdmin && (ownerID == "" || j.OwnerID != ownerID) {
+			continue
+		}
+		delete(jobs, id)
+		removidos = append(removidos, id)
 	}
 	if len(removidos) == 0 {
 		return nil, nil

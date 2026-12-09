@@ -115,7 +115,7 @@ func (h *Handler) handleMCP(w http.ResponseWriter, r *http.Request) {
 			"content": []map[string]string{{"type": "text", "text": outText}},
 		})
 	case "resources/list":
-		jobs, _ := h.svc.ListJobs()
+		jobs, _ := h.svc.ListJobsForActor(actorFromCtx(r.Context()))
 		var resList []map[string]string
 		for _, j := range jobs {
 			if j.Status != StatusCompleted {
@@ -140,7 +140,7 @@ func (h *Handler) handleMCP(w http.ResponseWriter, r *http.Request) {
 			URI string `json:"uri"`
 		}
 		_ = json.Unmarshal(req.Params, &p)
-		txt, mime, err := h.lerRecursoMCP(p.URI)
+		txt, mime, err := h.lerRecursoMCP(r.Context(), p.URI)
 		if err != nil {
 			writeErr(-32602, err.Error())
 			return
@@ -220,9 +220,10 @@ func (h *Handler) executarFerramentaMCP(ctx context.Context, name string, args m
 		}
 		return ""
 	}
+	actor := actorFromCtx(ctx)
 	switch name {
 	case "reversa_list_jobs":
-		jobs, err := h.svc.ListJobs()
+		jobs, err := h.svc.ListJobsForActor(actor)
 		if err != nil {
 			return "", err
 		}
@@ -246,7 +247,7 @@ func (h *Handler) executarFerramentaMCP(ctx context.Context, name string, args m
 		if wait, ok := args["wait"].(bool); ok && wait {
 			deadline := time.Now().Add(90 * time.Second)
 			for time.Now().Before(deadline) {
-				cur, gErr := h.svc.GetJob(job.ID)
+				cur, gErr := h.svc.GetJobForActor(actor, job.ID)
 				if gErr == nil && (cur.Status == StatusCompleted || cur.Status == StatusFailed) {
 					job = cur
 					break
@@ -267,7 +268,7 @@ func (h *Handler) executarFerramentaMCP(ctx context.Context, name string, args m
 		if sec == "" {
 			sec = "constituicao"
 		}
-		_, res, err := h.svc.ArtifactPaths(jobID)
+		_, res, err := h.svc.ArtifactPathsForActor(actor, jobID)
 		if err != nil {
 			return "", err
 		}
@@ -295,7 +296,7 @@ func (h *Handler) executarFerramentaMCP(ctx context.Context, name string, args m
 	case "reversa_query_symbols":
 		jobID := strArg("job_id")
 		q := strings.ToLower(strArg("query"))
-		ir, err := h.svc.LoadSpecIR(jobID)
+		ir, err := h.svc.LoadSpecIRForActor(actor, jobID)
 		if err != nil {
 			return "", err
 		}
@@ -338,7 +339,7 @@ func (h *Handler) executarFerramentaMCP(ctx context.Context, name string, args m
 		return string(b), nil
 
 	case "reversa_verify_parity":
-		rel, err := h.svc.CheckParity(strArg("target_job_id"), strArg("rebuilt_job_id"))
+		rel, err := h.svc.CheckParityForActor(actor, strArg("target_job_id"), strArg("rebuilt_job_id"))
 		if err != nil {
 			return "", err
 		}
@@ -349,7 +350,7 @@ func (h *Handler) executarFerramentaMCP(ctx context.Context, name string, args m
 	}
 }
 
-func (h *Handler) lerRecursoMCP(uri string) (string, string, error) {
+func (h *Handler) lerRecursoMCP(ctx context.Context, uri string) (string, string, error) {
 	if !strings.HasPrefix(uri, "reversa://jobs/") {
 		return "", "", fmt.Errorf("URI invalida: %s", uri)
 	}
@@ -359,7 +360,7 @@ func (h *Handler) lerRecursoMCP(uri string) (string, string, error) {
 		return "", "", fmt.Errorf("URI incompleta")
 	}
 	jobID, kind := parts[0], parts[1]
-	_, res, err := h.svc.ArtifactPaths(jobID)
+	_, res, err := h.svc.ArtifactPathsForActor(actorFromCtx(ctx), jobID)
 	if err != nil {
 		return "", "", err
 	}

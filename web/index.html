@@ -39,6 +39,7 @@
       </nav>
 
       <div class="header-actions">
+        <span id="userBadge" class="user-badge" style="display:none;"></span>
         <button type="button" class="icon-btn" id="btnTema" aria-label="Alternar tema">
           <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg>
         </button>
@@ -51,6 +52,9 @@
         </button>
         <button type="button" class="icon-btn" id="btnMenuGaveta" aria-label="Abrir manual e menu">
           <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"></line><line x1="4" y1="12" x2="20" y2="12"></line><line x1="4" y1="17" x2="20" y2="17"></line></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btnLogout" aria-label="Sair da conta" style="display:none;">
+          <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
         </button>
       </div>
     </header>
@@ -336,7 +340,195 @@
             <span id="mcpCopyStatus" style="font-size:0.75rem;color:var(--kf-status-ok);"></span>
           </div>
         </div>
+        <div class="card" id="cardTokenMCP" style="margin-bottom:0;display:none;">
+          <h3 class="card-title">Token Pessoal MCP</h3>
+          <p class="card-desc">Gere um token Bearer pessoal para autenticar clientes MCP no servidor sem expor sua senha.</p>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn-tbl-primary" id="btnGerarTokenMCP">Gerar Novo Token</button>
+            <button type="button" class="btn-tbl" id="btnCopiarTokenMCP" style="display:none;">Copiar Token</button>
+          </div>
+          <pre id="preTokenMCP" class="mcp-pre" style="display:none;margin-top:0.55rem;"></pre>
+        </div>
+        <div class="card" id="cardAdminUsers" style="margin-bottom:0;display:none;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:0.5rem;">
+            <h3 class="card-title" style="margin:0;">Administracao de Usuarios</h3>
+            <button type="button" class="btn-tbl" id="btnAtualizarUsuarios">Atualizar</button>
+          </div>
+          <p class="card-desc">Gerencie contas, bloqueie ou desbloqueie acessos e redefina senhas.</p>
+          <form id="formAdminCreateUser" class="admin-create-form">
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="admNewUser">Usuario</label>
+                <input type="text" id="admNewUser" class="field-input" placeholder="ex: maria.silva" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="admNewEmail">E-mail</label>
+                <input type="email" id="admNewEmail" class="field-input" placeholder="maria@empresa.com" required>
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field-group">
+                <label class="field-label" for="admNewPass">Senha inicial (min 10)</label>
+                <div class="password-wrap">
+                  <input type="password" id="admNewPass" class="field-input" minlength="10" required>
+                  <button type="button" class="password-toggle" data-toggle-pass="admNewPass" aria-label="Mostrar senha">
+                    <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="admNewRole">Papel</label>
+                <select id="admNewRole" class="field-select">
+                  <option value="user">Usuario padrao</option>
+                  <option value="superadmin">Superadmin</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn-tbl-primary">Criar Usuario</button>
+          </form>
+          <div id="adminUsersList" class="admin-user-list"></div>
+        </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Proprietario de Autenticacao / Bootstrap Superadmin -->
+  <div id="authOverlay" class="modal-overlay">
+    <div class="modal-box auth-card" role="dialog" aria-modal="true" aria-labelledby="authTitulo">
+      <div class="modal-header">
+        <div class="brand-wrap">
+          <div class="brand-squircle" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M5 8L12 4L19 8V16L12 20L5 16V8Z"></path>
+              <path d="M5 8L12 12L19 8M12 12V20"></path>
+            </svg>
+          </div>
+          <div>
+            <strong id="authTitulo">Acesso Studio Reversa</strong>
+            <div id="authSub" style="font-size:0.78rem;color:var(--kf-text-secondary);">Autenticacao segura por usuario</div>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" id="btnTemaAuth" aria-label="Alternar tema">
+          <svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="authMsg" class="inline-msg" role="status" aria-live="polite"></div>
+
+        <!-- Modo Bootstrap Inicial (apenas primeiro acesso quando zero superadmins) -->
+        <form id="formBootstrap" style="display:none;">
+          <p class="card-desc">Nenhum superadmin cadastrado ainda. Defina agora a conta mestra diretamente no servidor seguro (nada sera gravado em codigo ou arquivos publicos).</p>
+          <div class="field-group">
+            <label class="field-label" for="bootUsername">Usuario Superadmin</label>
+            <input type="text" id="bootUsername" class="field-input" placeholder="ex: heverton" autocomplete="username" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="bootEmail">E-mail</label>
+            <input type="email" id="bootEmail" class="field-input" placeholder="voce@dominio.org" autocomplete="email" required>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="bootPassword">Senha Mestra (minimo 10 caracteres)</label>
+            <div class="password-wrap">
+              <input type="password" id="bootPassword" class="field-input" minlength="10" autocomplete="new-password" required>
+              <button type="button" class="password-toggle" data-toggle-pass="bootPassword" aria-label="Mostrar senha">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="bootPasswordConfirm">Confirmar Senha</label>
+            <div class="password-wrap">
+              <input type="password" id="bootPasswordConfirm" class="field-input" minlength="10" autocomplete="new-password" required>
+              <button type="button" class="password-toggle" data-toggle-pass="bootPasswordConfirm" aria-label="Mostrar confirmacao">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button type="submit" id="btnBootstrapSubmit" class="btn-primary">Criar Conta Superadmin</button>
+          </div>
+        </form>
+
+        <!-- Modo Login / Cadastro -->
+        <div id="authTabsBox" style="display:none;">
+          <div class="seg-row" id="authModeTabs">
+            <button type="button" class="seg-btn active" data-auth-tab="login">Entrar</button>
+            <button type="button" class="seg-btn" data-auth-tab="register">Criar Conta</button>
+          </div>
+
+          <form id="formLogin">
+            <div class="field-group">
+              <label class="field-label" for="loginIdentifier">E-mail ou Usuario</label>
+              <input type="text" id="loginIdentifier" class="field-input" placeholder="usuario ou voce@dominio.org" autocomplete="username" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="loginPassword">Senha</label>
+              <div class="password-wrap">
+                <input type="password" id="loginPassword" class="field-input" autocomplete="current-password" required>
+                <button type="button" class="password-toggle" data-toggle-pass="loginPassword" aria-label="Mostrar senha">
+                  <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button type="submit" id="btnLoginSubmit" class="btn-primary">Entrar</button>
+            </div>
+          </form>
+
+          <form id="formRegister" style="display:none;">
+            <div class="field-group">
+              <label class="field-label" for="regUsername">Usuario</label>
+              <input type="text" id="regUsername" class="field-input" placeholder="ex: nome.sobrenome" autocomplete="username" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="regEmail">E-mail</label>
+              <input type="email" id="regEmail" class="field-input" placeholder="voce@dominio.org" autocomplete="email" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="regPassword">Senha (minimo 10 caracteres)</label>
+              <div class="password-wrap">
+                <input type="password" id="regPassword" class="field-input" minlength="10" autocomplete="new-password" required>
+                <button type="button" class="password-toggle" data-toggle-pass="regPassword" aria-label="Mostrar senha">
+                  <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                </button>
+              </div>
+            </div>
+            <div class="actions-row">
+              <button type="submit" id="btnRegisterSubmit" class="btn-primary">Criar Conta</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Proprietario de Redefinicao de Senha (Admin) -->
+  <div id="modalResetPass" class="modal-overlay">
+    <div class="modal-box" style="max-width:440px;" role="dialog" aria-modal="true" aria-labelledby="modalResetTitulo">
+      <div class="modal-header">
+        <strong id="modalResetTitulo">Redefinir Senha</strong>
+        <button type="button" class="icon-btn" id="btnFecharReset" aria-label="Fechar modal">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <form id="formResetPass">
+        <div class="modal-body">
+          <p id="modalResetTexto" class="card-desc"></p>
+          <div class="field-group">
+            <label class="field-label" for="resetNewPass">Nova Senha (minimo 10 caracteres)</label>
+            <div class="password-wrap">
+              <input type="password" id="resetNewPass" class="field-input" minlength="10" autocomplete="new-password" required>
+              <button type="button" class="password-toggle" data-toggle-pass="resetNewPass" aria-label="Mostrar senha">
+                <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" id="btnCancelarReset">Cancelar</button>
+          <button type="submit" class="btn-primary">Salvar Nova Senha</button>
+        </div>
+      </form>
     </div>
   </div>
 

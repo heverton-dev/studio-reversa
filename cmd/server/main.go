@@ -16,6 +16,7 @@ import (
 	_ "time/tzdata"
 
 	"studio-reversa/internal/extrator"
+	"studio-reversa/internal/platform/auth"
 	"studio-reversa/internal/platform/config"
 	"studio-reversa/internal/platform/httpkit"
 	webassets "studio-reversa/web"
@@ -74,6 +75,19 @@ func main() {
 		return
 	}
 
+	authStore, err := auth.NewStore(cfg.DataDir)
+	if err != nil {
+		logger.Error("falha ao inicializar store de autenticacao", "erro", err)
+		os.Exit(1)
+	}
+	sessions, err := auth.NewSessionManager(cfg.DataDir, cfg.SessionSecret)
+	if err != nil {
+		logger.Error("falha ao inicializar gerenciador de sessoes", "erro", err)
+		os.Exit(1)
+	}
+	authMW := auth.NewMiddleware(authStore, sessions, cfg.Mode, cfg.RequireAuthLocal)
+	authHandler := auth.NewHandler(authStore, sessions, cfg.LauncherURL)
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		httpkit.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok", "version": version})
@@ -81,16 +95,10 @@ func main() {
 	mux.HandleFunc("GET /ready", func(w http.ResponseWriter, _ *http.Request) {
 		httpkit.WriteJSON(w, http.StatusOK, map[string]string{"ready": "true", "mode": cfg.Mode})
 	})
-	mux.HandleFunc("GET /api/auth/sso-config", func(w http.ResponseWriter, _ *http.Request) {
-		httpkit.WriteJSON(w, http.StatusOK, map[string]any{
-			"ssoEnabled":  false,
-			"app":         "studio-reversa",
-			"launcherUrl": "https://laucher.vpsconexao.org",
-		})
-	})
+	authHandler.RegisterRoutes(mux, authMW)
 
 	h := extrator.NewHandler(svc)
-	h.RegisterRoutes(mux)
+	h.RegisterRoutes(mux, authMW)
 
 	fileServer := http.FileServer(http.FS(webassets.FS))
 	mux.Handle("/", fileServer)

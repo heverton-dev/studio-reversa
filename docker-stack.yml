@@ -8,8 +8,6 @@ services:
       - DATA_DIR=/data
       - TZ=America/Sao_Paulo
       - REVERSA_MODE=vps
-      - ADMIN_USER=${ADMIN_USER:-admin}
-      - ADMIN_PASS=${ADMIN_PASS:-troque-no-env}
       - KF_LAUNCHER_URL=${KF_LAUNCHER_URL:-}
       - KF_SSO_SECRET=${KF_SSO_SECRET:-}
       - CRAFT_ANYTHING_CLI=${CRAFT_ANYTHING_CLI:-}

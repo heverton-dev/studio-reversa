@@ -349,6 +349,8 @@ const (
 // Job representa uma execucao persistida de engenharia reversa.
 type Job struct {
 	ID                string    `json:"id"`
+	OwnerID           string    `json:"owner_id,omitempty"`
+	OwnerEmail        string    `json:"owner_email,omitempty"`
 	Slug              string    `json:"slug"`
 	TipoOrigem        string    `json:"tipo_origem"`
 	Referencia        string    `json:"referencia"`

@@ -232,7 +232,7 @@ func TestHandlerPingCapabilitiesEDeleteJobs(t *testing.T) {
 	svc := NewService(config.Config{Mode: "vps", DataDir: dataDir}, repo, slog.Default())
 	h := NewHandler(svc)
 	mux := http.NewServeMux()
-	h.RegisterRoutes(mux)
+	h.RegisterRoutes(mux, nil)
 
 	req := httptest.NewRequest(http.MethodGet, "/api/v1/capabilities", nil)
 	rec := httptest.NewRecorder()

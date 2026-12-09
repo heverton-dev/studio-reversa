@@ -93,7 +93,7 @@ func TestMCPJSONRPCInitializeEListTools(t *testing.T) {
 	svc := NewService(config.Config{Mode: "local", DataDir: tmp}, repo, slog.Default())
 	h := NewHandler(svc)
 	mux := http.NewServeMux()
-	h.RegisterRoutes(mux)
+	h.RegisterRoutes(mux, nil)
 
 	callMCP := func(payload map[string]any) map[string]any {
 		raw, _ := json.Marshal(payload)

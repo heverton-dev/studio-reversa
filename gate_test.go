@@ -69,6 +69,11 @@ func TestDockerStackContractsV8(t *testing.T) {
 			t.Errorf("docker-stack.yml sem diretiva obrigatoria: %s", req)
 		}
 	}
+	for _, forbidden := range []string{"ADMIN_USER", "ADMIN_PASS"} {
+		if strings.Contains(s, forbidden) {
+			t.Errorf("docker-stack.yml nao deve conter credencial ou fallback exposto: %s", forbidden)
+		}
+	}
 }
 
 func TestWebQualityGatesV8(t *testing.T) {

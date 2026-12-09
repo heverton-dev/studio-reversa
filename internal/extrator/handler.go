@@ -1,6 +1,7 @@
 package extrator
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"studio-reversa/internal/platform/auth"
 	"studio-reversa/internal/platform/errs"
 	"studio-reversa/internal/platform/httpkit"
 )
@@ -23,24 +25,38 @@ func NewHandler(svc *Service) *Handler {
 	return &Handler{svc: svc}
 }
 
-// RegisterRoutes registra os endpoints no ServeMux padrao Go 1.22+.
-func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
+// RegisterRoutes registra os endpoints no ServeMux padrao Go 1.22+ com autenticacao opcional/obrigatoria.
+func (h *Handler) RegisterRoutes(mux *http.ServeMux, authMW *auth.Middleware) {
+	protect := func(fn http.HandlerFunc) http.HandlerFunc {
+		if authMW != nil {
+			return authMW.RequireAuth(fn)
+		}
+		return fn
+	}
+
 	mux.HandleFunc("GET /api/v1/ping", h.handlePing)
-	mux.HandleFunc("GET /api/v1/capabilities", h.handleCapabilities)
-	mux.HandleFunc("GET /api/v1/jobs", h.handleListJobs)
-	mux.HandleFunc("POST /api/v1/jobs", h.handleCreateJob)
-	mux.HandleFunc("POST /api/v1/jobs/prune-failed", h.handlePruneFailedJobs)
-	mux.HandleFunc("GET /api/v1/jobs/{id}", h.handleGetJob)
-	mux.HandleFunc("DELETE /api/v1/jobs/{id}", h.handleDeleteJob)
-	mux.HandleFunc("GET /api/v1/jobs/{id}/events", h.handleJobEvents)
-	mux.HandleFunc("GET /api/v1/jobs/{id}/preview/index", h.handlePreviewIndex)
-	mux.HandleFunc("GET /api/v1/jobs/{id}/docs", h.handleDocsMiniSite)
-	mux.HandleFunc("GET /api/v1/jobs/{id}/download/constituicao", h.handleDownloadConstituicao)
-	mux.HandleFunc("GET /api/v1/jobs/{id}/download/bundle", h.handleDownloadBundle)
-	mux.HandleFunc("GET /api/v1/jobs/{id}/download/pdf", h.handleDownloadPDF)
-	mux.HandleFunc("POST /api/v1/jobs/{id}/check-parity", h.handleCheckParity)
-	mux.HandleFunc("GET /api/v1/mcp/manifest", h.handleMCPManifest)
-	mux.HandleFunc("POST /mcp", h.handleMCP)
+	mux.HandleFunc("GET /api/v1/capabilities", protect(h.handleCapabilities))
+	mux.HandleFunc("GET /api/v1/jobs", protect(h.handleListJobs))
+	mux.HandleFunc("POST /api/v1/jobs", protect(h.handleCreateJob))
+	mux.HandleFunc("POST /api/v1/jobs/prune-failed", protect(h.handlePruneFailedJobs))
+	mux.HandleFunc("GET /api/v1/jobs/{id}", protect(h.handleGetJob))
+	mux.HandleFunc("DELETE /api/v1/jobs/{id}", protect(h.handleDeleteJob))
+	mux.HandleFunc("GET /api/v1/jobs/{id}/events", protect(h.handleJobEvents))
+	mux.HandleFunc("GET /api/v1/jobs/{id}/preview/index", protect(h.handlePreviewIndex))
+	mux.HandleFunc("GET /api/v1/jobs/{id}/docs", protect(h.handleDocsMiniSite))
+	mux.HandleFunc("GET /api/v1/jobs/{id}/download/constituicao", protect(h.handleDownloadConstituicao))
+	mux.HandleFunc("GET /api/v1/jobs/{id}/download/bundle", protect(h.handleDownloadBundle))
+	mux.HandleFunc("GET /api/v1/jobs/{id}/download/pdf", protect(h.handleDownloadPDF))
+	mux.HandleFunc("POST /api/v1/jobs/{id}/check-parity", protect(h.handleCheckParity))
+	mux.HandleFunc("GET /api/v1/mcp/manifest", protect(h.handleMCPManifest))
+	mux.HandleFunc("POST /mcp", protect(h.handleMCP))
+}
+
+func actorFromCtx(ctx context.Context) auth.Actor {
+	if a, ok := auth.ActorFromContext(ctx); ok && a.UserID != "" {
+		return a
+	}
+	return localActorFallback()
 }
 
 func (h *Handler) handleCheckParity(w http.ResponseWriter, r *http.Request) {
@@ -53,7 +69,7 @@ func (h *Handler) handleCheckParity(w http.ResponseWriter, r *http.Request) {
 		httpkit.WriteError(w, r, fmt.Errorf("rebuilt_job_id obrigatorio: %w", errs.ErrValidation))
 		return
 	}
-	rel, err := h.svc.CheckParity(alvoID, strings.TrimSpace(body.RebuiltJobID))
+	rel, err := h.svc.CheckParityForActor(actorFromCtx(r.Context()), alvoID, strings.TrimSpace(body.RebuiltJobID))
 	if err != nil {
 		httpkit.WriteError(w, r, err)
 		return
@@ -73,7 +89,7 @@ func (h *Handler) handleCapabilities(w http.ResponseWriter, _ *http.Request) {
 }
 
 func (h *Handler) handleListJobs(w http.ResponseWriter, r *http.Request) {
-	jobs, err := h.svc.ListJobs()
+	jobs, err := h.svc.ListJobsForActor(actorFromCtx(r.Context()))
 	if err != nil {
 		httpkit.WriteError(w, r, err)
 		return
@@ -147,7 +163,7 @@ func (h *Handler) handleCreateJob(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) handleGetJob(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	j, err := h.svc.GetJob(id)
+	j, err := h.svc.GetJobForActor(actorFromCtx(r.Context()), id)
 	if err != nil {
 		httpkit.WriteError(w, r, err)
 		return
@@ -157,7 +173,7 @@ func (h *Handler) handleGetJob(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) handleDeleteJob(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	if err := h.svc.DeleteJob(id); err != nil {
+	if err := h.svc.DeleteJobForActor(actorFromCtx(r.Context()), id); err != nil {
 		httpkit.WriteError(w, r, err)
 		return
 	}
@@ -165,7 +181,7 @@ func (h *Handler) handleDeleteJob(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) handlePruneFailedJobs(w http.ResponseWriter, r *http.Request) {
-	n, err := h.svc.DeleteFailedJobs()
+	n, err := h.svc.DeleteFailedJobsForActor(actorFromCtx(r.Context()))
 	if err != nil {
 		httpkit.WriteError(w, r, err)
 		return
@@ -175,7 +191,7 @@ func (h *Handler) handlePruneFailedJobs(w http.ResponseWriter, r *http.Request) 
 
 func (h *Handler) handleJobEvents(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	if _, err := h.svc.GetJob(id); err != nil {
+	if _, err := h.svc.GetJobForActor(actorFromCtx(r.Context()), id); err != nil {
 		httpkit.WriteError(w, r, err)
 		return
 	}
@@ -227,7 +243,7 @@ func (h *Handler) handleJobEvents(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) handlePreviewIndex(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	_, res, err := h.svc.ArtifactPaths(id)
+	_, res, err := h.svc.ArtifactPathsForActor(actorFromCtx(r.Context()), id)
 	if err != nil {
 		httpkit.WriteError(w, r, err)
 		return
@@ -254,7 +270,8 @@ func (h *Handler) handlePreviewIndex(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) handleDocsMiniSite(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	j, res, err := h.svc.ArtifactPaths(id)
+	actor := actorFromCtx(r.Context())
+	j, res, err := h.svc.ArtifactPathsForActor(actor, id)
 	if err != nil {
 		httpkit.WriteError(w, r, err)
 		return
@@ -265,7 +282,7 @@ func (h *Handler) handleDocsMiniSite(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	if htmlLive, errLive := h.svc.RenderMiniSiteLive(id); errLive == nil && htmlLive != "" {
+	if htmlLive, errLive := h.svc.RenderMiniSiteLiveForActor(actor, id); errLive == nil && htmlLive != "" {
 		_, _ = w.Write([]byte(htmlLive))
 		return
 	}
@@ -274,7 +291,7 @@ func (h *Handler) handleDocsMiniSite(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) handleDownloadConstituicao(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	j, res, err := h.svc.ArtifactPaths(id)
+	j, res, err := h.svc.ArtifactPathsForActor(actorFromCtx(r.Context()), id)
 	if err != nil {
 		httpkit.WriteError(w, r, err)
 		return
@@ -290,7 +307,7 @@ func (h *Handler) handleDownloadConstituicao(w http.ResponseWriter, r *http.Requ
 
 func (h *Handler) handleDownloadBundle(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	j, res, err := h.svc.ArtifactPaths(id)
+	j, res, err := h.svc.ArtifactPathsForActor(actorFromCtx(r.Context()), id)
 	if err != nil {
 		httpkit.WriteError(w, r, err)
 		return
@@ -306,7 +323,7 @@ func (h *Handler) handleDownloadBundle(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) handleDownloadPDF(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	filename, pdfBytes, err := h.svc.GenerateEnterprisePDF(r.Context(), id)
+	filename, pdfBytes, err := h.svc.GenerateEnterprisePDFForActor(r.Context(), actorFromCtx(r.Context()), id)
 	if err != nil {
 		httpkit.WriteError(w, r, err)
 		return

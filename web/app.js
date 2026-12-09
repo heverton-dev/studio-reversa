@@ -15,6 +15,10 @@ let enginesCache = [];
 let modoViewportAtual = window.innerWidth <= 768 ? 'mobile' : 'desktop';
 let jobInspecionadoAtual = null;
 let resizeRafId = null;
+let authStatusAtual = null;
+let currentUser = null;
+let resetTargetUser = null;
+let tokenMCPGerado = '';
 
 document.addEventListener('DOMContentLoaded', async () => {
   if ('serviceWorker' in navigator) {
@@ -43,6 +47,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (el) el.addEventListener('click', fn);
   };
   bindClick('btnTema', alternarTema);
+  bindClick('btnTemaAuth', alternarTema);
+  bindClick('btnLogout', fazerLogout);
   bindClick('btnMenuGaveta', abrirGaveta);
   bindClick('btnFecharGaveta', fecharGaveta);
   bindClick('btnFecharSSE', fecharModalSSE);
@@ -54,6 +60,29 @@ document.addEventListener('DOMContentLoaded', async () => {
   bindClick('btnConfirmarDel', confirmarExclusaoPendente);
   bindClick('btnCheckParidade', executarCheckParidade);
   bindClick('btnCopiarMCP', copiarConfigMCP);
+  bindClick('btnGerarTokenMCP', gerarTokenMCP);
+  bindClick('btnCopiarTokenMCP', copiarTokenMCP);
+  bindClick('btnAtualizarUsuarios', () => carregarUsuariosAdmin(true));
+  bindClick('btnFecharReset', fecharModalResetPass);
+  bindClick('btnCancelarReset', fecharModalResetPass);
+
+  document.querySelectorAll('[data-toggle-pass]').forEach((btn) => {
+    btn.addEventListener('click', () => alternarVisibilidadeSenha(btn.getAttribute('data-toggle-pass')));
+  });
+  document.querySelectorAll('#authModeTabs [data-auth-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => selecionarAbaAuth(btn.getAttribute('data-auth-tab')));
+  });
+
+  const formBoot = document.getElementById('formBootstrap');
+  if (formBoot) formBoot.addEventListener('submit', enviarBootstrap);
+  const formLog = document.getElementById('formLogin');
+  if (formLog) formLog.addEventListener('submit', enviarLogin);
+  const formReg = document.getElementById('formRegister');
+  if (formReg) formReg.addEventListener('submit', enviarRegister);
+  const formAdmCreate = document.getElementById('formAdminCreateUser');
+  if (formAdmCreate) formAdmCreate.addEventListener('submit', enviarAdminCreateUser);
+  const formReset = document.getElementById('formResetPass');
+  if (formReset) formReset.addEventListener('submit', enviarResetPassword);
 
   const lnkDocsModal = document.getElementById('lnkDocsMiniSite');
   if (lnkDocsModal) {
@@ -97,9 +126,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     form.addEventListener('submit', enviarExtracao);
   }
 
-  await carregarCapacidades();
-  await carregarHistorico();
-  carregarManifestoMCP();
+  const authOk = await inicializarAuth();
+  if (authOk) {
+    await carregarDadosIniciais();
+  }
 
   const agendarRecalculoListas = () => {
     if (resizeRafId) cancelAnimationFrame(resizeRafId);
@@ -149,6 +179,7 @@ document.addEventListener('keydown', (e) => {
     fecharModalSSE();
     fecharGaveta();
     fecharModalDelete();
+    fecharModalResetPass();
   }
 });
 
@@ -394,6 +425,10 @@ async function enviarExtracao(ev) {
     }
 
     const dados = await resp.json();
+    if (resp.status === 401 || resp.status === 403) {
+      await tratarNaoAutorizado(resp);
+      return;
+    }
     if (!resp.ok) {
       const errTxt = dados.erro || 'Falha ao iniciar extracao.';
       mostrarMsgForm(errTxt, 'err');
@@ -1127,7 +1162,17 @@ function renderizarHistorico() {
       if (noWrap) td.style.whiteSpace = 'nowrap';
       tr.appendChild(td);
     };
-    addCell(j.slug, false);
+    const tdSlug = document.createElement('td');
+    const spSlug = document.createElement('span');
+    spSlug.textContent = j.slug;
+    tdSlug.appendChild(spSlug);
+    if (currentUser && currentUser.role === 'superadmin' && j.owner_email && j.owner_email !== 'local@desktop') {
+      const subOwner = document.createElement('span');
+      subOwner.className = 'owner-subtag';
+      subOwner.textContent = j.owner_email;
+      tdSlug.appendChild(subOwner);
+    }
+    tr.appendChild(tdSlug);
     addCell(j.tipo_origem, true);
 
     const tdSt = document.createElement('td');
@@ -1214,12 +1259,434 @@ function renderizarHistorico() {
 async function carregarHistorico() {
   try {
     const res = await fetch('/api/v1/jobs');
+    if (res.status === 401 || res.status === 403) {
+      await tratarNaoAutorizado(res);
+      return false;
+    }
     const d = await res.json();
     historicoCache = d.items || [];
     renderizarHistorico();
     return true;
   } catch (_) {
     return false;
+  }
+}
+
+async function carregarDadosIniciais() {
+  await Promise.all([carregarCapacidades(), carregarHistorico()]);
+  carregarManifestoMCP();
+  if (currentUser && currentUser.role === 'superadmin') {
+    carregarUsuariosAdmin(false);
+  }
+}
+
+function alternarVisibilidadeSenha(inputId) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  el.type = el.type === 'password' ? 'text' : 'password';
+}
+
+function mostrarMsgAuth(texto, tipo) {
+  const el = document.getElementById('authMsg');
+  if (!el) return;
+  el.textContent = texto;
+  el.className = 'inline-msg show ' + (tipo === 'err' ? 'err' : 'ok');
+}
+
+function limparMsgAuth() {
+  const el = document.getElementById('authMsg');
+  if (!el) return;
+  el.className = 'inline-msg';
+  el.textContent = '';
+}
+
+function selecionarAbaAuth(aba) {
+  limparMsgAuth();
+  document.querySelectorAll('#authModeTabs [data-auth-tab]').forEach((b) => {
+    b.classList.toggle('active', b.getAttribute('data-auth-tab') === aba);
+  });
+  const formLog = document.getElementById('formLogin');
+  const formReg = document.getElementById('formRegister');
+  if (formLog) formLog.style.display = aba === 'login' ? 'block' : 'none';
+  if (formReg) formReg.style.display = aba === 'register' ? 'block' : 'none';
+}
+
+function aplicarEstadoUsuarioUI() {
+  const badge = document.getElementById('userBadge');
+  const btnLogout = document.getElementById('btnLogout');
+  const cardToken = document.getElementById('cardTokenMCP');
+  const cardAdmin = document.getElementById('cardAdminUsers');
+  const isVpsOrLogged = !!(authStatusAtual && authStatusAtual.authenticated && currentUser);
+
+  if (badge) {
+    if (currentUser && (authStatusAtual.authenticated || authStatusAtual.auth_required)) {
+      badge.textContent = currentUser.role === 'superadmin'
+        ? `${currentUser.username} • Admin`
+        : currentUser.username;
+      badge.style.display = 'inline-flex';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+  if (btnLogout) {
+    btnLogout.style.display = isVpsOrLogged ? 'inline-flex' : 'none';
+  }
+  if (cardToken) {
+    cardToken.style.display = isVpsOrLogged ? 'block' : 'none';
+  }
+  if (cardAdmin) {
+    const isAdmin = !!(currentUser && currentUser.role === 'superadmin' && authStatusAtual && authStatusAtual.authenticated);
+    cardAdmin.style.display = isAdmin ? 'block' : 'none';
+  }
+}
+
+function exibirOverlayAuth(needsBootstrap) {
+  const overlay = document.getElementById('authOverlay');
+  const formBoot = document.getElementById('formBootstrap');
+  const tabsBox = document.getElementById('authTabsBox');
+  const titulo = document.getElementById('authTitulo');
+  const sub = document.getElementById('authSub');
+  limparMsgAuth();
+  if (formBoot) formBoot.style.display = needsBootstrap ? 'block' : 'none';
+  if (tabsBox) tabsBox.style.display = needsBootstrap ? 'none' : 'block';
+  if (titulo) titulo.textContent = needsBootstrap ? 'Configuracao Inicial Superadmin' : 'Entrar no Studio Reversa';
+  if (sub) sub.textContent = needsBootstrap ? 'Defina o administrador principal da instancia' : 'Acesse seus arquivos de engenharia reversa';
+  if (overlay) overlay.classList.add('open');
+}
+
+function fecharOverlayAuth() {
+  const overlay = document.getElementById('authOverlay');
+  if (overlay) overlay.classList.remove('open');
+}
+
+async function inicializarAuth() {
+  try {
+    const resp = await fetch('/api/auth/status');
+    const st = await resp.json();
+    authStatusAtual = st;
+    currentUser = st.user || null;
+    aplicarEstadoUsuarioUI();
+    if (st.auth_required && (st.needs_bootstrap || !st.authenticated)) {
+      exibirOverlayAuth(!!st.needs_bootstrap);
+      return false;
+    }
+    fecharOverlayAuth();
+    return true;
+  } catch (_) {
+    return true;
+  }
+}
+
+async function tratarNaoAutorizado(resp) {
+  let msg = 'Sessao expirada ou acesso restrito.';
+  try {
+    const d = await resp.clone().json();
+    if (d && d.erro) msg = d.erro;
+  } catch (_) { }
+  notificar('Autenticacao necessaria', msg, 'warn');
+  await inicializarAuth();
+}
+
+async function enviarBootstrap(ev) {
+  ev.preventDefault();
+  limparMsgAuth();
+  const username = document.getElementById('bootUsername').value.trim();
+  const email = document.getElementById('bootEmail').value.trim();
+  const password = document.getElementById('bootPassword').value;
+  const confirmPass = document.getElementById('bootPasswordConfirm').value;
+  if (password !== confirmPass) {
+    mostrarMsgAuth('As senhas digitadas nao conferem.', 'err');
+    return;
+  }
+  const btn = document.getElementById('btnBootstrapSubmit');
+  btn.disabled = true;
+  try {
+    const resp = await fetch('/api/auth/bootstrap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password })
+    });
+    const d = await resp.json();
+    if (!resp.ok) {
+      mostrarMsgAuth(d.erro || 'Falha ao criar superadmin.', 'err');
+      return;
+    }
+    notificar('Superadmin configurado', 'Acesso mestre criado com seguranca.', 'ok');
+    await inicializarAuth();
+    await carregarDadosIniciais();
+  } catch (_) {
+    mostrarMsgAuth('Erro de comunicacao ao configurar superadmin.', 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function enviarLogin(ev) {
+  ev.preventDefault();
+  limparMsgAuth();
+  const identifier = document.getElementById('loginIdentifier').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const btn = document.getElementById('btnLoginSubmit');
+  btn.disabled = true;
+  try {
+    const resp = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ identifier, password })
+    });
+    const d = await resp.json();
+    if (!resp.ok) {
+      mostrarMsgAuth(d.erro || 'Usuario ou senha invalidos.', 'err');
+      return;
+    }
+    document.getElementById('loginPassword').value = '';
+    notificar('Sessao iniciada', `Bem-vindo, ${d.user.username}.`, 'ok');
+    await inicializarAuth();
+    await carregarDadosIniciais();
+  } catch (_) {
+    mostrarMsgAuth('Erro de comunicacao ao autenticar.', 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function enviarRegister(ev) {
+  ev.preventDefault();
+  limparMsgAuth();
+  const username = document.getElementById('regUsername').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  const btn = document.getElementById('btnRegisterSubmit');
+  btn.disabled = true;
+  try {
+    const resp = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password })
+    });
+    const d = await resp.json();
+    if (!resp.ok) {
+      mostrarMsgAuth(d.erro || 'Falha ao cadastrar usuario.', 'err');
+      return;
+    }
+    document.getElementById('regPassword').value = '';
+    notificar('Conta criada', `Usuario ${d.user.username} autenticado.`, 'ok');
+    await inicializarAuth();
+    await carregarDadosIniciais();
+  } catch (_) {
+    mostrarMsgAuth('Erro de comunicacao ao registrar conta.', 'err');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function fazerLogout() {
+  try {
+    await fetch('/api/auth/logout', { method: 'POST' });
+  } catch (_) { }
+  fecharGaveta();
+  historicoCache = [];
+  renderizarHistorico();
+  notificar('Sessao encerrada', 'Voce saiu da sua conta.', 'info');
+  await inicializarAuth();
+}
+
+async function gerarTokenMCP() {
+  const btn = document.getElementById('btnGerarTokenMCP');
+  if (btn) btn.disabled = true;
+  try {
+    const resp = await fetch('/api/auth/api-token', { method: 'POST' });
+    const d = await resp.json();
+    if (!resp.ok) {
+      notificar('Falha ao gerar token', d.erro || 'Nao foi possivel gerar o token MCP.', 'err');
+      return;
+    }
+    tokenMCPGerado = d.token || '';
+    const pre = document.getElementById('preTokenMCP');
+    const btnCopy = document.getElementById('btnCopiarTokenMCP');
+    if (pre) {
+      pre.textContent = `Authorization: Bearer ${tokenMCPGerado}`;
+      pre.style.display = 'block';
+    }
+    if (btnCopy) btnCopy.style.display = 'inline-flex';
+    notificar('Token MCP gerado', 'Copie agora: ele nao sera exibido novamente.', 'ok');
+  } catch (_) {
+    notificar('Erro ao gerar token', 'Falha de comunicacao.', 'err');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function copiarTokenMCP() {
+  if (!tokenMCPGerado) return;
+  try {
+    await navigator.clipboard.writeText(tokenMCPGerado);
+    notificar('Token copiado', 'Token Bearer copiado para a area de transferencia.', 'ok');
+  } catch (_) {
+    notificar('Falha ao copiar', 'Selecione manualmente o token exibido.', 'warn');
+  }
+}
+
+async function carregarUsuariosAdmin(comToast) {
+  const container = document.getElementById('adminUsersList');
+  if (!container) return;
+  try {
+    const resp = await fetch('/api/admin/users');
+    if (!resp.ok) {
+      if (resp.status === 401 || resp.status === 403) await tratarNaoAutorizado(resp);
+      return;
+    }
+    const d = await resp.json();
+    const lista = d.items || [];
+    renderizarListaUsuariosAdmin(lista);
+    if (comToast) {
+      notificar('Usuarios atualizados', `${lista.length} conta(s) carregada(s).`, 'ok');
+    }
+  } catch (_) { }
+}
+
+function renderizarListaUsuariosAdmin(lista) {
+  const container = document.getElementById('adminUsersList');
+  if (!container) return;
+  container.innerHTML = '';
+  if (lista.length === 0) {
+    const p = document.createElement('p');
+    p.className = 'card-desc';
+    p.textContent = 'Nenhum usuario cadastrado.';
+    container.appendChild(p);
+    return;
+  }
+  lista.forEach((u) => {
+    const row = document.createElement('div');
+    row.className = 'admin-user-row';
+
+    const head = document.createElement('div');
+    head.className = 'admin-user-head';
+    const nome = document.createElement('strong');
+    nome.style.fontSize = '0.84rem';
+    nome.textContent = u.username;
+
+    const badges = document.createElement('div');
+    badges.style.display = 'flex';
+    badges.style.gap = '6px';
+    const pillRole = document.createElement('span');
+    pillRole.className = 'pill ' + (u.role === 'superadmin' ? 'pill-ok' : 'pill-warn');
+    pillRole.textContent = u.role === 'superadmin' ? 'Superadmin' : 'Usuario';
+    const pillStatus = document.createElement('span');
+    pillStatus.className = 'pill ' + (u.blocked ? 'pill-crit' : 'pill-ok');
+    pillStatus.textContent = u.blocked ? 'Bloqueado' : 'Ativo';
+    badges.append(pillRole, pillStatus);
+    head.append(nome, badges);
+
+    const meta = document.createElement('div');
+    meta.className = 'admin-user-meta';
+    meta.textContent = u.email;
+
+    const actions = document.createElement('div');
+    actions.className = 'admin-user-actions';
+
+    const isSelf = currentUser && currentUser.id === u.id;
+    if (!isSelf) {
+      const btnBlock = document.createElement('button');
+      btnBlock.type = 'button';
+      btnBlock.className = u.blocked ? 'btn-tbl-primary' : 'btn-tbl-danger';
+      btnBlock.textContent = u.blocked ? 'Desbloquear' : 'Bloquear';
+      btnBlock.addEventListener('click', () => alternarBloqueioUsuario(u));
+      actions.appendChild(btnBlock);
+    }
+
+    const btnReset = document.createElement('button');
+    btnReset.type = 'button';
+    btnReset.className = 'btn-tbl';
+    btnReset.textContent = 'Redefinir Senha';
+    btnReset.addEventListener('click', () => abrirModalResetPass(u));
+    actions.appendChild(btnReset);
+
+    row.append(head, meta, actions);
+    container.appendChild(row);
+  });
+}
+
+async function enviarAdminCreateUser(ev) {
+  ev.preventDefault();
+  const username = document.getElementById('admNewUser').value.trim();
+  const email = document.getElementById('admNewEmail').value.trim();
+  const password = document.getElementById('admNewPass').value;
+  const role = document.getElementById('admNewRole').value;
+  try {
+    const resp = await fetch('/api/admin/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password, role })
+    });
+    const d = await resp.json();
+    if (!resp.ok) {
+      notificar('Erro ao criar usuario', d.erro || 'Falha na criacao.', 'err');
+      return;
+    }
+    ev.target.reset();
+    notificar('Usuario criado', `Conta ${d.user.username} pronta para acesso.`, 'ok');
+    await carregarUsuariosAdmin(false);
+  } catch (_) {
+    notificar('Erro ao criar usuario', 'Falha de comunicacao.', 'err');
+  }
+}
+
+async function alternarBloqueioUsuario(u) {
+  try {
+    const resp = await fetch('/api/admin/users/' + encodeURIComponent(u.id) + '/block', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ blocked: !u.blocked })
+    });
+    const d = await resp.json();
+    if (!resp.ok) {
+      notificar('Operacao negada', d.erro || 'Nao foi possivel atualizar status.', 'err');
+      return;
+    }
+    notificar(
+      d.user.blocked ? 'Usuario bloqueado' : 'Usuario desbloqueado',
+      `${d.user.username} esta agora ${d.user.blocked ? 'bloqueado' : 'ativo'}.`,
+      'ok'
+    );
+    await carregarUsuariosAdmin(false);
+  } catch (_) {
+    notificar('Erro ao atualizar usuario', 'Falha de comunicacao.', 'err');
+  }
+}
+
+function abrirModalResetPass(u) {
+  resetTargetUser = u;
+  document.getElementById('modalResetTexto').textContent = `Defina uma nova senha para "${u.username}" (${u.email}).`;
+  document.getElementById('resetNewPass').value = '';
+  document.getElementById('modalResetPass').classList.add('open');
+}
+
+function fecharModalResetPass() {
+  resetTargetUser = null;
+  document.getElementById('modalResetPass').classList.remove('open');
+}
+
+async function enviarResetPassword(ev) {
+  ev.preventDefault();
+  if (!resetTargetUser) return;
+  const password = document.getElementById('resetNewPass').value;
+  try {
+    const resp = await fetch('/api/admin/users/' + encodeURIComponent(resetTargetUser.id) + '/reset-password', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password })
+    });
+    const d = await resp.json();
+    if (!resp.ok) {
+      notificar('Erro ao redefinir senha', d.erro || 'Falha na operacao.', 'err');
+      return;
+    }
+    const alvoNome = resetTargetUser.username;
+    fecharModalResetPass();
+    notificar('Senha redefinida', `Nova senha aplicada para ${alvoNome}.`, 'ok');
+  } catch (_) {
+    notificar('Erro ao redefinir senha', 'Falha de comunicacao.', 'err');
   }
 }
 

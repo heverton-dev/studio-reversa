@@ -11,7 +11,7 @@
       "0409": {
         "identity": {
           "name": "HevertonEduardoPeres.StudioReversa",
-          "version": "4.1.0.0"
+          "version": "4.2.0.0"
         },
         "description": "Studio Reversa - Extrator Universal de Spec Suite",
         "minimum-os": "win10",
@@ -24,19 +24,19 @@
     "#1": {
       "0000": {
         "fixed": {
-          "file_version": "4.1.0.0",
-          "product_version": "4.1.0.0"
+          "file_version": "4.2.0.0",
+          "product_version": "4.2.0.0"
         },
         "info": {
           "0409": {
             "CompanyName": "Heverton Eduardo Peres",
             "FileDescription": "Studio Reversa - Extrator Universal de Spec Suite",
-            "FileVersion": "4.1.0.0",
+            "FileVersion": "4.2.0.0",
             "InternalName": "studio-reversa",
             "LegalCopyright": "Copyright (c) 2026 Heverton Eduardo Peres (MIT)",
             "OriginalFilename": "studio-reversa.exe",
             "ProductName": "Studio Reversa",
-            "ProductVersion": "4.1.0.0"
+            "ProductVersion": "4.2.0.0"
           }
         }
       }

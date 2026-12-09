@@ -1,4 +1,4 @@
-const CACHE_NAME = 'studio-reversa-v4.1.0';
+const CACHE_NAME = 'studio-reversa-v4.2.0';
 const SHELL_ASSETS = [
   '/',
   '/index.html',

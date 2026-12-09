@@ -45,7 +45,7 @@ func MiddlewareChain(next http.Handler, logger *slog.Logger) http.Handler {
 			}
 		}()
 
-		if (r.Method == http.MethodPost || r.Method == http.MethodPut || r.Method == http.MethodDelete) && r.URL.Path != "/mcp" {
+		if (r.Method == http.MethodPost || r.Method == http.MethodPut || r.Method == http.MethodPatch || r.Method == http.MethodDelete) && r.URL.Path != "/mcp" {
 			if !sameOriginOK(r) {
 				WriteError(w, r, fmt.Errorf("csrf origin invalida: %w", errs.ErrForbidden))
 				return

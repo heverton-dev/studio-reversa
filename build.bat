@@ -16,7 +16,8 @@ go build -trimpath -ldflags="-H=windowsgui -s -w -X main.version=4.0.0" -o bin\s
 if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
 
 echo [4/4] Empacotando instalador .msi personalizado via WiX 4...
-wix build -ext WixToolset.UI.wixext -arch x64 installer\studio-reversa.wxs -o bin\studio-reversa-4.0.0-x64.msi
+for /f %%P in ('powershell -NoProfile -Command "[int](((Get-Date) - [datetime]'2026-12-01').TotalMinutes / 10)"') do set PATCH=%%P
+wix build -d Patch=%PATCH% -ext WixToolset.UI.wixext -arch x64 installer\studio-reversa.wxs -o bin\studio-reversa-4.0.0-x64.msi
 if %ERRORLEVEL% neq 0 exit /b %ERRORLEVEL%
 
 echo Build concluido: bin\studio-reversa.exe e bin\studio-reversa-4.0.0-x64.msi

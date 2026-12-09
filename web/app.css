@@ -152,7 +152,7 @@ select:focus-visible {
 
 .htab-btn.active {
   background: var(--kf-app-brand-wash);
-  color: var(--kf-app-brand);
+  color: var(--kf-app-brand-text);
   border-color: var(--kf-border-subtle);
 }
 
@@ -217,6 +217,7 @@ select:focus-visible {
   display: block;
 }
 
+#tab-extrair.tab-pane.active,
 #tab-historico.tab-pane.active,
 #tab-motores.tab-pane.active {
   display: flex;
@@ -225,6 +226,7 @@ select:focus-visible {
   min-height: 0;
 }
 
+#tab-extrair > .card,
 #tab-historico > .card,
 #tab-motores > .card {
   flex: 1 1 auto;
@@ -242,6 +244,7 @@ select:focus-visible {
 }
 
 #tab-motores .engines-grid {
+  grid-auto-rows: var(--engine-card-h, 9.25rem);
   flex: 1 1 auto;
   min-height: 0;
   align-content: start;
@@ -283,6 +286,10 @@ select:focus-visible {
 }
 
 .seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   height: 32px;
   padding: 0 0.85rem;
   border-radius: 999px;
@@ -299,7 +306,7 @@ select:focus-visible {
 .seg-btn.active {
   background: var(--kf-app-brand);
   color: var(--kf-brand-ink);
-  border-color: var(--kf-app-brand);
+  border-color: var(--kf-app-brand-text);
 }
 
 .grid-2 {
@@ -442,6 +449,10 @@ select:focus-visible {
 
 .preview-tabs .htab-btn,
 .preview-tabs .seg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
   height: 24px;
   padding: 0 0.55rem;
   font-size: 0.72rem;
@@ -623,6 +634,9 @@ tr:last-child td {
 }
 
 .engine-card {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
   border: 1px solid var(--kf-border-subtle);
   border-radius: 12px;
   padding: 0.68rem;
@@ -731,7 +745,7 @@ tr:last-child td {
   font-size: 0.88rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  color: var(--kf-app-brand);
+  color: var(--kf-app-brand-text);
   flex-shrink: 0;
 }
 
@@ -800,7 +814,7 @@ tr:last-child td {
 
 .sse-step.is-active {
   background: var(--kf-app-brand-wash);
-  border-color: var(--kf-app-brand);
+  border-color: var(--kf-app-brand-text);
 }
 
 .sse-step.is-active .sse-step-dot {
@@ -809,7 +823,7 @@ tr:last-child td {
 }
 
 .sse-step.is-active .sse-step-name {
-  color: var(--kf-app-brand);
+  color: var(--kf-app-brand-text);
 }
 
 .sse-step.is-done {
@@ -898,7 +912,7 @@ tr:last-child td {
   font-size: 0.69rem;
   font-weight: 700;
   background: var(--kf-app-brand-wash);
-  color: var(--kf-app-brand);
+  color: var(--kf-app-brand-text);
   border: 1px solid var(--kf-border-subtle);
   white-space: nowrap;
   flex-shrink: 0;
@@ -990,7 +1004,7 @@ tr:last-child td {
 .preview-md-rich h2 {
   font-size: 0.98rem;
   font-weight: 700;
-  color: var(--kf-app-brand);
+  color: var(--kf-app-brand-text);
   margin: 0.95rem 0 0.45rem 0;
 }
 
@@ -1101,7 +1115,7 @@ tr:last-child td {
 }
 
 .preview-md-rich a {
-  color: var(--kf-app-brand);
+  color: var(--kf-app-brand-text);
   text-decoration: underline;
 }
 
@@ -1167,7 +1181,7 @@ tr:last-child td {
 }
 
 .botnav-btn.active {
-  color: var(--kf-app-brand);
+  color: var(--kf-app-brand-text);
   background: var(--kf-app-brand-wash);
 }
 
@@ -1266,6 +1280,7 @@ tr:last-child td {
 
   #tab-historico .table-wrap,
   #tab-motores .engines-grid {
+  grid-auto-rows: var(--engine-card-h, 9.25rem);
     overflow-y: auto;
   }
 
@@ -1316,7 +1331,7 @@ tr:last-child td {
   justify-content: center;
   flex-shrink: 0;
   background: var(--kf-app-brand-wash);
-  color: var(--kf-app-brand);
+  color: var(--kf-app-brand-text);
 }
 
 .toast-ico svg {
@@ -1408,3 +1423,116 @@ tr:last-child td {
     display: none !important;
   }
 }
+.engine-card strong {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.engine-card .engine-origem {
+  font-size: 0.72rem;
+  color: var(--kf-text-secondary);
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+[data-theme="dark"] .htab-btn.active,
+[data-theme="dark"] .seg-btn.active,
+[data-theme="dark"] .botnav-btn.active {
+  color: var(--kf-text-primary);
+  background: var(--kf-app-brand);
+  border-color: var(--kf-status-ok);
+}
+
+[data-theme="dark"] .htab-btn:not(.active),
+[data-theme="dark"] .seg-btn:not(.active) {
+  color: var(--kf-text-primary);
+}
+#tab-extrair > .card > form {
+  flex-shrink: 0;
+}
+
+.extrair-pipeline {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--kf-border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  overflow: hidden;
+}
+
+.extrair-pipeline-head {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--kf-text-secondary);
+}
+
+.extrair-pipeline-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.65rem;
+}
+
+.pipe-card {
+  border: 1px solid var(--kf-border-subtle);
+  border-radius: 12px;
+  background: var(--kf-surface-subtle);
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-height: 0;
+  overflow: hidden;
+  font-size: 0.78rem;
+  color: var(--kf-text-secondary);
+  line-height: 1.4;
+}
+
+.pipe-card strong {
+  font-size: 0.9rem;
+  color: var(--kf-text-primary);
+}
+
+.pipe-num {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--kf-app-brand);
+  color: var(--kf-brand-ink);
+  font-weight: 700;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .extrair-pipeline-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: auto;
+    overflow-y: auto;
+  }
+}
+#tab-extrair > .card {
+  min-height: min-content;
+}
+
+.extrair-pipeline {
+  min-height: 9rem;
+}
+

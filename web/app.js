@@ -980,8 +980,11 @@ function calcularPageSizeMotores() {
     alturaGrid = Math.max(180, window.innerHeight - 235);
   }
 
-  let alturaCard = 94;
-  if (primeiroCard) {
+  let alturaCard = 148;
+  if (grid) {
+    const ar = parseFloat(getComputedStyle(grid).gridAutoRows);
+    if (!Number.isNaN(ar) && ar >= 48) alturaCard = ar;
+  } else if (primeiroCard) {
     const rectCard = primeiroCard.getBoundingClientRect();
     if (rectCard.height >= 48) {
       alturaCard = rectCard.height;
@@ -1014,10 +1017,9 @@ function renderizarCapacidades() {
     pill.className = 'pill ' + (eng.disponivel ? 'pill-ok' : 'pill-warn');
     pill.textContent = eng.disponivel ? 'Ativo' : 'Opcional ausente';
     const orig = document.createElement('div');
-    orig.style.fontSize = '0.72rem';
-    orig.style.color = 'var(--kf-text-secondary)';
-    orig.style.wordBreak = 'break-all';
+    orig.className = 'engine-origem';
     orig.textContent = eng.origem || 'Nao detectado no PATH';
+    orig.title = orig.textContent;
     card.append(title, pill, orig);
     grid.appendChild(card);
   });

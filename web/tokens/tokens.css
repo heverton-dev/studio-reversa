@@ -18,6 +18,7 @@
   --kf-status-crit-bg: #FEF2F2;
   --kf-app-brand: #0B534C;
   --kf-app-brand-wash: #EAF4F2;
+  --kf-app-brand-text: #0B534C;
   --kf-brand-ink: #FFFFFF;
   --kf-scroll-thumb: rgba(17, 24, 39, 0.30);
   --kf-overlay: rgba(17, 24, 39, 0.56);
@@ -49,6 +50,7 @@
   --kf-status-crit-bg: #450A0A;
   --kf-app-brand: #0B534C;
   --kf-app-brand-wash: #113430;
+  --kf-app-brand-text: #6EE7B7;
   --kf-brand-ink: #FFFFFF;
   --kf-scroll-thumb: rgba(250, 250, 250, 0.30);
   --kf-overlay: rgba(0, 0, 0, 0.68);
